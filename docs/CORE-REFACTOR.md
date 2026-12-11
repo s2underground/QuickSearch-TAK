@@ -1,0 +1,178 @@
+# QuickSearch: core + thin TAK layer refactor
+
+QuickSearch is being split the same way as the other S2 Underground
+plugins: a plain-Java **core** that holds everything QuickSearch knows and
+decides, and a **thin TAK layer** that only connects it to ATAK's map,
+panes and buttons. The same core can then run a TAK-X (desktop) version
+or other hosts without rewriting the logic.
+
+Blast is the model. Its finished core is on the public
+`s2underground/Blast-TAK` branch `core-refactor`; read its `docs/CORE.md`.
+
+Rules for every step (from the shared plan):
+
+1. **No visible change.** Each step looks and behaves exactly like 1.0 on
+   a device, and is device-checked before it is merged.
+2. **Formats other devices see never change.** QuickSearch sends no CoT of
+   its own; the one thing it puts on other devices' maps is the spot marker
+   made by **Drop pin** (type `b-m-p-s-m`, yellow, remarks
+   `Dropped by QuickSearch from: <text>`). That stays identical.
+3. **The core is plain Java 8**: no `android.*`, `androidx.*`,
+   `com.atakmap.*` (other than its own package), `gov.tak.*`, `gov.takx.*`,
+   `javax.swing.*`, `java.awt.*`, `org.json.*`. Locale and time zone
+   explicit. Nothing newer than Android 5 (minSdk 21). A guard test
+   enforces this.
+4. **One Gradle module**, the core in its own package (TAK.gov's pipeline
+   has only built single-module plugins).
+5. **Branch `core-refactor`**, one commit per step, tests green. Test code
+   must also pass Fortify.
+6. **No feature work in refactor commits.** Bugs found along the way are
+   fixed in separate commits.
+
+## Step 0: inventory (from v1.0, commit a908ea4)
+
+### Source files
+
+| File | Lines | Android imports | ATAK/TAK imports | Role |
+|---|---:|---:|---:|---|
+| `core/CoordinateParser` | 353 | 0 | **3** | Core: pasted text to lat/lon (MGRS, UTM, DD, DM, DMS, map links) |
+| `core/SearchScorer` | 281 | 0 | 0 | Core: query/field normalizing and scoring |
+| `core/FeatureText` | 148 | 0 | 0 | Core: KML/KMZ/shapefile attributes to searchable text |
+| `core/GeoMath` | 45 | 0 | 0 | Core: distance, offset box |
+| `SearchPane` | 445 | 15 | 8 | UI + controller: box, status line, list, debounce, merge, actions |
+| `FeatureIndex` | 513 | 3 | 26 | TAK layer: reads ATAK's feature database, builds and searches the index |
+| `MapItemSearcher` | 205 | 2 | 9 | TAK layer: walks ATAK's map groups and scores items |
+| `ResultAdapter` | 178 | 7 | 6 | UI: result rows, ATAK coordinate and distance formatting |
+| `QuickSearchPlugin` | 137 | 1 | 10 | TAK layer: plugin entry, toolbar button, pane |
+| `SearchHit` | 47 | 2 | 0 | Result type + ranking order (icon binding is Android) |
+| **Main total** | **2,352** | | | core 827 lines (35%) |
+| Tests (3 files, 36 tests) | 424 | 0 | 0 | `CoordinateParserTest`, `SearchScorerTest`, `FeatureTextTest` |
+
+Resources: `layout/search_pane.xml`, `layout/search_result_row.xml`,
+`values/strings.xml` (all status and row texts), the launcher icon and
+four button drawables.
+
+### ATAK APIs used, by job
+
+- **Plugin shell** (`QuickSearchPlugin`): `IPlugin`, `IHostUIService`,
+  `ToolbarItem`, `PaneBuilder`, `PluginContextProvider`, `MarshalManager`.
+- **Map items** (`MapItemSearcher`): `MapView.getRootGroup`, `MapGroup`
+  walk, `MapItem` title/meta (`callsign`, `remarks`, `iconsetpath`,
+  `addToObjList`), `PointMapItem`/`Shape` positions,
+  `MapTouchController.goTo`, `ATAKUtilities.setIcon`.
+- **Imported files** (`FeatureIndex`): `MapOverlayManager`,
+  `FeatureDataStoreMapOverlay`/`FeatureDataStoreHierarchyListItem` (to find
+  the databases behind File Overlays), `FeatureDataStore2` queries and
+  change listener, `Feature`/`AttributeSet`/`Geometry`/`Style`,
+  `FeatureHierarchyListItem` (go-to and icon, same as Overlay Manager).
+- **Map control** (`SearchPane`): self marker, map centre, map
+  resolution, `ATAKUtilities.scaleToFit`,
+  `CameraController.Programmatic.panTo`.
+- **Drop pin** (`SearchPane`): `PlacePointTool.MarkerCreator`.
+- **Formatting** (`ResultAdapter`): `UnitPreferences.formatPoint` (the
+  user's coordinate format) and `SpanUtilities` (the user's distance
+  units).
+- **Inside the core** (`CoordinateParser`): `MGRSPoint`, `UTMPoint`,
+  `Ellipsoid` to decode MGRS and UTM. This is the only rule-3 violation.
+
+### Decisions that live outside the core today
+
+These are QuickSearch's own logic sitting in Android/ATAK classes. They
+move into the core during steps 2 to 5, so a TAK-X host gets them for free.
+
+- **What counts as a searchable map item** (`MapItemSearcher`): visible,
+  not a helper (`addToObjList` false on the item, but not on groups),
+  has a name; name = title, else callsign.
+- **Item fields and words** (`MapItemSearcher.describeType`): the CoT
+  type plus plain words for type families (friendly, hostile enemy,
+  neutral, unknown, spot, route, drawing shape, waypoint, checkpoint,
+  casevac medevac) and the icon file name as words; group path joined
+  with ` › `; detail line `group · remarks`.
+- **Feature fields and words** (`FeatureIndex`): overlay title, set type,
+  geometry words (point / line / area polygon / collection), icon file
+  words, folder path with ` › `, attribute values as text (whole doubles
+  without `.0`), detail line with a 140-character snippet and `…`.
+- **Index limits** (`FeatureIndex`): 100,000 features, 4,000,000
+  description characters (beyond that, names only), visible features only.
+- **Ranking and merging** (`SearchHit.BY_RANK`, `SearchPane`): score,
+  then known distance before unknown, then nearest, then name ignoring
+  case; map items and features merged and capped at 200.
+- **Distance origin** (`SearchPane`): your position if the self marker
+  has a valid fix that isn't 0,0, otherwise the map centre.
+- **Status line** (`SearchPane.statusText`): hint when empty; "Coordinate
+  recognized."; counts with "Distances from you/map center."; "No matches.
+  Map items searched: N. Imported features searched: M."; "Too many
+  matches; showing the top 200."; "Reading imported files…" /
+  "Searching imported files…" while the background search runs.
+- **The Go to row** (`ResultAdapter`): "Go to <point in the user's
+  format>", "Read as <format name> · <lat, lon to 5 decimals>", distance,
+  Drop pin button; shown first.
+- **What Enter does** (`SearchPane.onEnter`): go to the coordinate if
+  there is one, otherwise to the top result.
+- **Coordinate jump** (`SearchPane.goToCoordinate`): if zoomed out past
+  3 m per pixel, fit an 800 m box around the point; otherwise only pan.
+- **The pin** (`SearchPane.dropPinAtCoordinate`): type, colour, remarks,
+  no details pane, then search again.
+- **Timing** (`SearchPane`): 200 ms debounce; map items searched at once,
+  imported files on a background thread, stale results dropped.
+
+### What applies from the shared plan
+
+- **Step 1, goldens:** applies. Lock the core outputs (coordinates over a
+  large input matrix, scores, feature text), plus test-side transcriptions
+  of the decisions above that still live in Android code (item and feature
+  fields, detail lines, status texts, ranking, Go to row, pin spec, jump
+  rule). An MGRS/UTM sweep through ATAK's own decoders is recorded too, so
+  step 2 can prove a core decoder lands in the same place. Run under two
+  locales and time zones. Before-screenshots from the device are needed
+  (see below).
+- **Step 2, wall off the core:** applies. Blast's `CoreBoundaryTest`.
+  `CoordinateParser` gets a core MGRS/UTM decoder: Blast's `core/Mgrs`
+  (MGRS both ways, UTM and UPS, checked against GeoTrans and ATAK) is the
+  starting point. The parser's own checks (zone 1 to 60, band letters,
+  even digit count, equal-length spaced groups) stay as they are, so the
+  same inputs are accepted and rejected.
+- **Step 3, overlay model:** almost nothing to do. QuickSearch draws no
+  shapes. The only map item it makes is the Drop pin marker, which becomes
+  a small core description (`Pin`: type, colour, remarks) the host places.
+- **Step 4, screen model:** one screen: the search box with its clear
+  button, the status line, and the result list. Built from Blast's
+  `core/screen` items. Result rows need an icon chosen by the host (map
+  item or feature icon), a title, a detail line, a distance, an optional
+  button, and both tap and long-press; that is either a new generic item
+  (`ResultRow`) or an extension of `ListRow`, noted as a deviation.
+- **Step 5, ports:** `MapItems` (named items as plain records with a
+  reference the host can go to), `ImportedFeatures` (feature records and a
+  "changed" signal), `PositionSource` (optional fix, as Blast),
+  `MapControl` (centre, resolution, fit box, pan, go to a result),
+  `Pins` (place the marker), `Formats` (the user's coordinate format and
+  distance units; a TAK-X host can use the core's own), `Log`. Threading
+  stays in the host; the core search is thread-agnostic. A core
+  controller (`QuickSearchApp`) and `Outcome` as in Blast.
+- **Step 6, second host:** a desktop harness running the core search over
+  sample items and features, then a TAK-X QuickSearch built on TAK-X's
+  object manager.
+
+### Already in good shape
+
+- The core package exists and three of its four classes are pure.
+- Case changes use `Locale.ROOT` and number formats `Locale.US`;
+  `compareToIgnoreCase` is locale-independent. No clock or time-zone
+  reads in the core.
+- No `org.json`, no Java 8 library APIs newer than Android 5 in the core.
+- No CoT codec to lock, so rule 2 only covers the pin.
+
+### Needed from S2
+
+- **Before-screenshots** on the device (1.0 build), for the step 4
+  comparison: the empty pane (hint), a marker search, a KMZ search, a
+  pasted coordinate (Go to row), no matches, and a search with over 200
+  matches if one is handy.
+
+### Build notes
+
+- Test APKs have to load in the developer ATAK on the test tablet
+  (5.5.1), so they are built against 5.5.0 as the early test builds were.
+  Release builds stay 5.6.0.
+- Each step is a commit on `core-refactor`; nothing is merged to `main`
+  until the whole refactor is device-checked.
