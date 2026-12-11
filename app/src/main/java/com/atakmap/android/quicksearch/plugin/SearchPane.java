@@ -19,6 +19,7 @@ import android.widget.TextView;
 import com.atak.plugins.impl.PluginLayoutInflater;
 import com.atakmap.android.maps.MapView;
 import com.atakmap.android.maps.Marker;
+import com.atakmap.android.quicksearch.plugin.atak.AtakGrids;
 import com.atakmap.android.quicksearch.plugin.core.CoordinateParser;
 import com.atakmap.android.quicksearch.plugin.core.GeoMath;
 import com.atakmap.android.quicksearch.plugin.core.SearchScorer;
@@ -243,7 +244,7 @@ final class SearchPane {
 
     private void refresh() {
         String text = input.getText().toString();
-        coordinate = CoordinateParser.parse(text);
+        coordinate = CoordinateParser.parse(text, AtakGrids.INSTANCE);
         coordinateText = text.trim();
 
         GeoPoint self = selfLocation();

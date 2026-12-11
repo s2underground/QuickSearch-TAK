@@ -4,23 +4,51 @@ import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertNotNull;
 import static org.junit.Assert.assertNull;
 
+import com.atakmap.android.quicksearch.plugin.atak.AtakGrids;
 import com.atakmap.android.quicksearch.plugin.core.CoordinateParser.Format;
 import com.atakmap.android.quicksearch.plugin.core.CoordinateParser.Result;
+import com.atakmap.android.quicksearch.plugin.core.port.GridDecoder;
 
 import org.junit.Test;
+import org.junit.runner.RunWith;
+import org.junit.runners.Parameterized;
+
+import java.util.Arrays;
+import java.util.Collection;
 
 /**
  * Reference values for MGRS/UTM were produced independently with the
  * GeoTrans-based "mgrs" library and PROJ, not with ATAK's own converter.
+ *
+ * <p>Every test runs twice: with ATAK's decoder (what the plugin uses) and
+ * with the core's own (what a host without one uses).
  */
+@RunWith(Parameterized.class)
 public class CoordinateParserTest {
+
+    @Parameterized.Parameters(name = "{0}")
+    public static Collection<Object[]> decoders() {
+        return Arrays.asList(new Object[][] {
+                { "atak", AtakGrids.INSTANCE },
+                { "core", CoreGrids.INSTANCE } });
+    }
+
+    private final GridDecoder grids;
+
+    public CoordinateParserTest(String name, GridDecoder grids) {
+        this.grids = grids;
+    }
+
+    private Result parse(String in) {
+        return CoordinateParser.parse(in, grids);
+    }
 
     // MGRS at 1 m precision lands on the SW corner of the 1 m square
     private static final double GRID_TOL = 3e-5;
     private static final double TOL = 1e-6;
 
-    private static Result ok(String in, Format f) {
-        Result r = CoordinateParser.parse(in);
+    private Result ok(String in, Format f) {
+        Result r = parse(in);
         assertNotNull("should parse: " + in, r);
         assertEquals("format of: " + in, f, r.format);
         return r;
@@ -73,11 +101,11 @@ public class CoordinateParserTest {
 
     @Test
     public void mgrsRejectsBadInput() {
-        assertNull(CoordinateParser.parse("17SNU142779823")); // odd digits
-        assertNull(CoordinateParser.parse("17S NU 1427 798239")); // uneven
-        assertNull(CoordinateParser.parse("17SIU1427798239")); // I not used
-        assertNull(CoordinateParser.parse("61SNU1427798239")); // zone > 60
-        assertNull(CoordinateParser.parse("17ANU1427798239")); // bad band
+        assertNull(parse("17SNU142779823")); // odd digits
+        assertNull(parse("17S NU 1427 798239")); // uneven
+        assertNull(parse("17SIU1427798239")); // I not used
+        assertNull(parse("61SNU1427798239")); // zone > 60
+        assertNull(parse("17ANU1427798239")); // bad band
     }
 
     // ---- UTM ------------------------------------------------------------
@@ -157,10 +185,10 @@ public class CoordinateParserTest {
 
     @Test
     public void minutesAndSecondsMustBeValid() {
-        assertNull(CoordinateParser.parse("35 61 N 80 50 W"));
-        assertNull(CoordinateParser.parse("35 13 61 N 80 50 35 W"));
-        assertNull(CoordinateParser.parse("35.5 13 N 80 50 W")); // frac deg
-        assertNull(CoordinateParser.parse("35 -13 N 80 50 W"));
+        assertNull(parse("35 61 N 80 50 W"));
+        assertNull(parse("35 13 61 N 80 50 35 W"));
+        assertNull(parse("35.5 13 N 80 50 W")); // frac deg
+        assertNull(parse("35 -13 N 80 50 W"));
     }
 
     // ---- links ----------------------------------------------------------
@@ -190,14 +218,14 @@ public class CoordinateParserTest {
                 "https://example.com/page", "35.2271"
         };
         for (String s : notCoords)
-            assertNull("should not parse: " + s, CoordinateParser.parse(s));
+            assertNull("should not parse: " + s, parse(s));
     }
 
     @Test
     public void outOfRangeRejected() {
-        assertNull(CoordinateParser.parse("91, 100"));
-        assertNull(CoordinateParser.parse("10, 181"));
-        assertNull(CoordinateParser.parse("-91.5, 200"));
-        assertNull(CoordinateParser.parse("91N 10E"));
+        assertNull(parse("91, 100"));
+        assertNull(parse("10, 181"));
+        assertNull(parse("-91.5, 200"));
+        assertNull(parse("91N 10E"));
     }
 }

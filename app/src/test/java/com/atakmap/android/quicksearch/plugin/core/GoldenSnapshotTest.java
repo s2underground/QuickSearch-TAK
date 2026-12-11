@@ -12,6 +12,7 @@ import java.util.TimeZone;
 
 import org.junit.Test;
 
+import com.atakmap.android.quicksearch.plugin.atak.AtakGrids;
 import com.atakmap.android.quicksearch.plugin.core.AtakLayerSpec.Entry;
 import com.atakmap.android.quicksearch.plugin.core.AtakLayerSpec.Feature;
 import com.atakmap.android.quicksearch.plugin.core.AtakLayerSpec.FeatureSet;
@@ -196,15 +197,15 @@ public class GoldenSnapshotTest {
                 continue;
             }
             sb.append(show(in)).append(" -> ").append(result(
-                    CoordinateParser.parse(in))).append('\n');
+                    parse(in))).append('\n');
         }
         StringBuilder longIn = new StringBuilder("35.2271, -80.8431");
         while (longIn.length() <= 512)
             longIn.append(' ');
         sb.append("\n# length limit\n");
         sb.append("513 chars (coordinate + spaces) -> ").append(result(
-                CoordinateParser.parse(longIn.toString()))).append('\n');
-        sb.append("null -> ").append(result(CoordinateParser.parse(null)))
+                parse(longIn.toString()))).append('\n');
+        sb.append("null -> ").append(result(parse(null)))
                 .append('\n');
         return sb.toString();
     }
@@ -237,6 +238,11 @@ public class GoldenSnapshotTest {
 
     static final String BANDS = "CDEFGHJKLMNPQRSTUVWX";
 
+    /** What the plugin does: the parser with ATAK's grid decoder. */
+    static Result parse(String in) {
+        return CoordinateParser.parse(in, AtakGrids.INSTANCE);
+    }
+
     static String sweepSnapshot() {
         StringBuilder sb = new StringBuilder();
         sb.append("# CoordinateParser over MGRS and UTM references made by"
@@ -244,6 +250,32 @@ public class GoldenSnapshotTest {
                 + " by a fixed low-discrepancy sequence) plus edge cases.\n"
                 + "# MGRS at 0 to 5 digit pairs, UTM to the metre. lat,lon"
                 + " to 9 decimals.\n");
+        for (double[] p : sweepPoints()) {
+            sb.append("\n@ ").append(Golden.num(p[0], 9)).append(',')
+                    .append(Golden.num(p[1], 9)).append('\n');
+            String[] mgrs = sweepMgrs(p);
+            if (mgrs == null) {
+                sb.append("  MGRS encode failed\n");
+            } else {
+                for (String ref : mgrs)
+                    sb.append("  ").append(ref).append(" -> ")
+                            .append(sweepResult(ref)).append('\n');
+            }
+            String utm = sweepUtm(p);
+            if (utm == null)
+                sb.append("  UTM encode failed\n");
+            else
+                sb.append("  ").append(utm).append(" -> ")
+                        .append(sweepResult(utm)).append('\n');
+        }
+        return sb.toString();
+    }
+
+    /**
+     * The sweep's points: one per UTM zone and band (spread by a fixed
+     * low-discrepancy sequence), then edge cases.
+     */
+    static List<double[]> sweepPoints() {
         int k = 0;
         List<double[]> pts = new ArrayList<>();
         for (int z = 1; z <= 60; z++) {
@@ -267,43 +299,42 @@ public class GoldenSnapshotTest {
                 { 35.2271, -80.8431 }, { 64.1466, -21.9426 },
                 { -54.8019, -68.3030 }, { 1.3521, 103.8198 } };
         pts.addAll(Arrays.asList(edges));
+        return pts;
+    }
 
-        for (double[] p : pts) {
-            sb.append("\n@ ").append(Golden.num(p[0], 9)).append(',')
-                    .append(Golden.num(p[1], 9)).append('\n');
-            String[] parts;
-            try {
-                MGRSPoint m = MGRSPoint.fromLatLng(Ellipsoid.WGS_84, p[0],
-                        p[1], null);
-                parts = new String[] { m.getZoneDescriptor(),
-                        m.getGridDescriptor(), m.getEastingDescriptor(),
-                        m.getNorthingDescriptor() };
-            } catch (RuntimeException e) {
-                parts = null;
-            }
-            if (parts == null) {
-                sb.append("  MGRS encode failed\n");
-            } else {
-                for (int d = 0; d <= 5; d++) {
-                    String ref = parts[0] + parts[1]
-                            + digits(parts[2], d) + digits(parts[3], d);
-                    sb.append("  ").append(ref).append(" -> ")
-                            .append(sweepResult(ref)).append('\n');
-                }
-            }
-            try {
-                UTMPoint u = UTMPoint.fromLatLng(Ellipsoid.WGS_84, p[0],
-                        p[1], null);
-                String ref = String.format(Locale.US, "%s %d %d",
-                        u.getZoneDescriptor(), Math.round(u.getEasting()),
-                        Math.round(u.getNorthing()));
-                sb.append("  ").append(ref).append(" -> ")
-                        .append(sweepResult(ref)).append('\n');
-            } catch (RuntimeException e) {
-                sb.append("  UTM encode failed\n");
-            }
+    /**
+     * A point as MGRS by ATAK's encoder at 0 to 5 digit pairs, or null if
+     * ATAK can't encode it.
+     */
+    static String[] sweepMgrs(double[] p) {
+        String[] parts;
+        try {
+            MGRSPoint m = MGRSPoint.fromLatLng(Ellipsoid.WGS_84, p[0], p[1],
+                    null);
+            parts = new String[] { m.getZoneDescriptor(),
+                    m.getGridDescriptor(), m.getEastingDescriptor(),
+                    m.getNorthingDescriptor() };
+        } catch (RuntimeException e) {
+            return null;
         }
-        return sb.toString();
+        String[] refs = new String[6];
+        for (int d = 0; d <= 5; d++)
+            refs[d] = parts[0] + parts[1] + digits(parts[2], d)
+                    + digits(parts[3], d);
+        return refs;
+    }
+
+    /** A point as UTM by ATAK's encoder, to the metre, or null. */
+    static String sweepUtm(double[] p) {
+        try {
+            UTMPoint u = UTMPoint.fromLatLng(Ellipsoid.WGS_84, p[0], p[1],
+                    null);
+            return String.format(Locale.US, "%s %d %d",
+                    u.getZoneDescriptor(), Math.round(u.getEasting()),
+                    Math.round(u.getNorthing()));
+        } catch (RuntimeException e) {
+            return null;
+        }
     }
 
     /** Fractional part of k * step: an even spread in [0, 1). */
@@ -320,7 +351,7 @@ public class GoldenSnapshotTest {
     }
 
     private static String sweepResult(String in) {
-        Result r = CoordinateParser.parse(in);
+        Result r = parse(in);
         if (r == null)
             return "-";
         return r.format + " " + Golden.num(r.latitude, 9) + ","
@@ -802,7 +833,7 @@ public class GoldenSnapshotTest {
                 "0,0", "89.9999, 179.9999" };
         double[] origin = { 38.0406, -84.5037 };
         for (String s : samples) {
-            Result r = CoordinateParser.parse(s);
+            Result r = parse(s);
             sb.append(show(s)).append('\n');
             sb.append("  title: ").append(AtakLayerSpec.goToTitle(r))
                     .append('\n');
@@ -1006,7 +1037,7 @@ public class GoldenSnapshotTest {
 
     private static void session(StringBuilder sb, MapState m,
             List<Entry> index, String text) {
-        Result coordinate = CoordinateParser.parse(text);
+        Result coordinate = parse(text);
         String coordinateText = text.trim();
         boolean[] isSelf = new boolean[1];
         double[] origin = AtakLayerSpec.origin(m, isSelf);

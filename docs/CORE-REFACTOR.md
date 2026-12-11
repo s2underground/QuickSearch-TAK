@@ -127,11 +127,13 @@ move into the core during steps 2 to 5, so a TAK-X host gets them for free.
   locales and time zones. Before-screenshots from the device are needed
   (see below).
 - **Step 2, wall off the core:** applies. Blast's `CoreBoundaryTest`.
-  `CoordinateParser` gets a core MGRS/UTM decoder: Blast's `core/Mgrs`
-  (MGRS both ways, UTM and UPS, checked against GeoTrans and ATAK) is the
-  starting point. The parser's own checks (zone 1 to 60, band letters,
-  even digit count, equal-length spaced groups) stay as they are, so the
-  same inputs are accepted and rejected.
+  `CoordinateParser` stops calling ATAK's MGRS/UTM decoder directly: the
+  decoder comes in through a small port, as Blast's ATAK host supplies
+  MGRS through `MapControl`. ATAK passes its own decoder, so results on a
+  device don't move; hosts without one get a core decoder built on
+  Blast's `core/Mgrs`. The parser's own checks (zone 1 to 60, band
+  letters, even digit count, equal-length spaced groups) stay in the core
+  unchanged. See "Step 2" below.
 - **Step 3, overlay model:** almost nothing to do. QuickSearch draws no
   shapes. The only map item it makes is the Drop pin marker, which becomes
   a small core description (`Pin`: type, colour, remarks) the host places.
@@ -205,6 +207,65 @@ decision moves into the core, the core's output has to match these files.
 - ATAK's decoder rejects a few references its own encoder makes: at
   exactly 0°, 180°W (`01NAA…`, UTM `01N 166021 0`) and two 0-digit polar
   squares (`01CDS`, `01XDE`).
+- **ATAK's MGRS decoder misreads every reference in zone 31V** (56 to
+  64°N, 0 to 3°E: the North Sea between Scotland and Norway, where the
+  Norway exception narrows zone 31). A pasted `31V…` reference goes to a
+  spot 670 to 720 km away. UTM in 31V is read
+  correctly. Found in step 2 (`core-grids.txt` lists the 1° grid points
+  it misses; the sweep golden already holds one, `31VDL…` for 63.9,2.9).
+  The core decoder reads them correctly, so a 1.0.1 fix can use it for
+  31V (or for everything) in its own commit.
+
+## Step 2: wall off the core
+
+The core no longer touches ATAK. Before this step `CoordinateParser`
+called ATAK's `MGRSPoint` and `UTMPoint` itself; now the decoder comes in
+as a port:
+
+- `core/port/GridDecoder`: `mgrs(compact)` and `utm(zone3, easting,
+  northing)`, each giving lat/lon or null.
+- `atak/AtakGrids` (TAK layer): exactly 1.0's ATAK calls. `SearchPane`
+  passes it, so every result on a device is what 1.0 gives. The goldens
+  from step 1 are unchanged, byte for byte.
+- `core/CoreGrids`: the core's own reader, for hosts without one (the
+  desktop, TAK-X if it has none). Built on `core/Mgrs`, copied unchanged
+  from Blast (only the package differs), with Blast's `MgrsTest` and its
+  GeoTrans reference values.
+- `CoordinateParser.parse(text, grids)` keeps everything else: which text
+  counts as MGRS or UTM, the zone/letter/digit checks, the try/catch and
+  the lat/lon range check.
+
+Why a port rather than swapping in the core decoder: the two disagree by
+millimetres to centimetres almost everywhere (ATAK's map projection
+series is less exact far from a zone's centre line), which would change
+the goldens and could move a jump by a hair. Rule 1 says no visible
+change, so ATAK keeps its own decoder.
+
+Tests added:
+
+- `CoreBoundaryTest` (from Blast): no Android, ATAK, TAK-X, Swing, AWT or
+  org.json in `core/`; explicit locale and time zone; no clock reads;
+  nothing newer than Android 5. It also compiles `core/` on its own with
+  `javac --release 8`. Checked by adding an ATAK import to a core file:
+  the test fails and names the line.
+- `CoordinateParserTest` now runs twice, with ATAK's decoder and with the
+  core's.
+- `MgrsTest` (from Blast, with its random points replaced by a fixed
+  spread for Fortify): `core/Mgrs` against GeoTrans 3.10 and ATAK
+  reference values, round trips, bad input.
+- `CoreGridsTest` → `core-grids.txt`: the two decoders over the 8,746
+  references of the sweep, the coordinate inputs and hand-picked zone
+  edges (Norway, Svalbard, UTM limits). Where both read a reference they
+  agree within 0.5 m (largest gap 0.24 m, in the wide Svalbard zones),
+  except zone 31V (above). It lists the 14 references only one of them
+  reads: ATAK alone accepts five squares that don't exist (zones 32X,
+  34X, 36X, and squares outside 31V/31X); the core alone reads the
+  0°/180° and polar-edge references ATAK writes but can't read. Then a
+  1° grid of the whole UTM area (59,040 points) written by ATAK's encoder
+  to the metre: the core reads every one back into its 1 m square.
+
+Tests: 74 (was 44 after step 1), all passing; release build and lint as
+before (no new warnings).
 
 ### Build notes
 

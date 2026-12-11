@@ -1,8 +1,6 @@
 package com.atakmap.android.quicksearch.plugin.core;
 
-import com.atakmap.coremap.maps.coords.Ellipsoid;
-import com.atakmap.coremap.maps.coords.MGRSPoint;
-import com.atakmap.coremap.maps.coords.UTMPoint;
+import com.atakmap.android.quicksearch.plugin.core.port.GridDecoder;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -22,7 +20,9 @@ import java.util.regex.Pattern;
  *   DMS       35°13'37.6"N 80°50'35.2"W    35 13 37.6 N 80 50 35.2 W
  *   Map links Google/Apple/OSM links and geo: URIs that carry lat,lon
  *
- * No Android dependencies, so it can be unit tested on a plain JVM.
+ * Plain Java. MGRS and UTM references are read by the host's
+ * {@link GridDecoder} (ATAK's own decoder on a device, {@link CoreGrids}
+ * elsewhere); which inputs count as MGRS or UTM is decided here.
  */
 public final class CoordinateParser {
 
@@ -78,9 +78,10 @@ public final class CoordinateParser {
     // ---- public API -----------------------------------------------------
 
     /**
+     * @param grids reads MGRS and UTM references (the host's decoder)
      * @return the parsed coordinate, or null if the text is not one
      */
-    public static Result parse(String input) {
+    public static Result parse(String input, GridDecoder grids) {
         if (input == null)
             return null;
         String s = input.trim();
@@ -95,11 +96,11 @@ public final class CoordinateParser {
                 .replace("‎", "")
                 .replace("‏", "");
 
-        r = parseMgrs(upper);
+        r = parseMgrs(upper, grids);
         if (r != null)
             return r;
 
-        r = parseUtm(upper);
+        r = parseUtm(upper, grids);
         if (r != null)
             return r;
 
@@ -135,7 +136,7 @@ public final class CoordinateParser {
 
     // ---- MGRS -----------------------------------------------------------
 
-    private static Result parseMgrs(String upper) {
+    private static Result parseMgrs(String upper, GridDecoder grids) {
         // when easting/northing are typed as separate groups they must be
         // the same length, otherwise the precision is ambiguous
         Matcher spaced = MGRS_SPACED_DIGITS.matcher(upper.trim());
@@ -154,9 +155,7 @@ public final class CoordinateParser {
             return null;
 
         try {
-            MGRSPoint p = MGRSPoint.decodeString(compact, Ellipsoid.WGS_84,
-                    null);
-            double[] ll = p.toLatLng(null);
+            double[] ll = grids.mgrs(compact);
             if (ll == null || !validLatLon(ll[0], ll[1]))
                 return null;
             return new Result(ll[0], ll[1], Format.MGRS);
@@ -167,7 +166,7 @@ public final class CoordinateParser {
 
     // ---- UTM ------------------------------------------------------------
 
-    private static Result parseUtm(String upper) {
+    private static Result parseUtm(String upper, GridDecoder grids) {
         Matcher m = UTM.matcher(upper.trim());
         if (!m.matches())
             return null;
@@ -176,10 +175,7 @@ public final class CoordinateParser {
             return null;
         String zone3 = String.format(Locale.US, "%02d%s", zone, m.group(2));
         try {
-            UTMPoint p = UTMPoint.decodeString(zone3, m.group(3), m.group(4));
-            if (p == null)
-                return null;
-            double[] ll = p.toLatLng(null);
+            double[] ll = grids.utm(zone3, m.group(3), m.group(4));
             if (ll == null || !validLatLon(ll[0], ll[1]))
                 return null;
             return new Result(ll[0], ll[1], Format.UTM);
