@@ -4,6 +4,9 @@ import com.atakmap.android.quicksearch.plugin.core.CoordinateParser;
 import com.atakmap.android.quicksearch.plugin.core.CoreGrids;
 import com.atakmap.android.quicksearch.plugin.core.FeatureText;
 import com.atakmap.android.quicksearch.plugin.core.port.Log;
+import com.atakmap.android.quicksearch.plugin.host.ImportedFile;
+import com.atakmap.android.quicksearch.plugin.host.MgrsFormats;
+import com.atakmap.android.quicksearch.plugin.host.Placemark;
 import com.atakmap.android.quicksearch.plugin.swing.SwingPane;
 
 import java.awt.BorderLayout;
@@ -51,7 +54,7 @@ public final class QuickSearchDesktop {
     private final Markers markers = new Markers();
     private final Imports imports = new Imports();
     private final Viewport view = new Viewport();
-    private final DesktopFormats formats = new DesktopFormats();
+    private final MgrsFormats formats = new MgrsFormats();
     private final JFrame frame = new JFrame(TITLE);
     private final JLabel statusBar = new JLabel(" ");
     private final DesktopMap map;

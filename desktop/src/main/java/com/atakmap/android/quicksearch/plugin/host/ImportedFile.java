@@ -1,10 +1,10 @@
-package com.atakmap.android.quicksearch.plugin.desktop;
+package com.atakmap.android.quicksearch.plugin.host;
 
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
 
-/** A KML or KMZ file the desktop host has imported. */
+/** A KML or KMZ file a host has imported. */
 public final class ImportedFile {
 
     /** Its file name. */
@@ -29,7 +29,8 @@ public final class ImportedFile {
         return closed;
     }
 
-    void close() {
+    /** The host has closed it (its results now fail to go to). */
+    public void close() {
         closed = true;
     }
 }

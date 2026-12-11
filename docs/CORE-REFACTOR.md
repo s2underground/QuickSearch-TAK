@@ -458,7 +458,10 @@ The core runs unchanged on a plain desktop JVM, with no ATAK. See
   `DesktopFormats` (MGRS, m/km) and the core's `CoreGrids`. `MapPanel`
   draws an offline grid map with the markers, placemarks and your
   position; `QuickSearchDesktop` is the window; `Samples` has markers
-  around a made-up fire plus the QuickSearch test KML.
+  around a made-up fire plus the QuickSearch test KML. (In 6b
+  `KmlReader`, `Placemark`, `ImportedFile` and `DesktopFormats`, now
+  `MgrsFormats`, moved to a shared `host/` package and `Symbols` to
+  `swing/`, for the TAK-X build.)
 - `KmlReader` treats files as untrusted: DTDs refused (no entities, no
   external fetches), at most 64 MB of KML, a KMZ read in memory.
 - Harness choices that are ATAK's own business on a device: how go-to
@@ -488,14 +491,68 @@ Also run under a virtual display: typing, the result list, the Go to row
 and Enter work in the real window. The ATAK plugin's tests were not
 rerun: nothing under `app/` changed since step 5's green run.
 
-### 6b: TAK-X QuickSearch (next)
+### 6b: TAK-X QuickSearch (`takx/`), built, not yet tried in TAK-X
 
-`takx/`, built like Blast's: the core and `swing/SwingPane` in a TAK-X
-app plugin docked on the right, with TAK-X ports: map items from TAK-X's
-map objects, `MapControl` over the globe (go to, select, the point
-dropper or a marker for the pin), and imported files through TAK-X's KML
-layer service if it exposes features, else this `KmlReader`. It needs the
-TAK-X jars to compile (licensed: never committed) and a test in TAK-X.
+The core runs unchanged as a TAK-X 5.8 app plugin, with the 6a Swing
+pane docked on the right. See `takx/README.md` for building and
+installing it.
+
+- `takx/` is its own Gradle build, like Blast's: it compiles the core
+  from `app/src/main/java` and `host/` and `swing/` from
+  `desktop/src/main/java`, against four jars from a TAK-X install
+  (licensed: never committed; `-PtakxLibs` or `-PtakxInstallDir`).
+  `.gitattributes` keeps it out of `git archive`. Nothing under `app/`
+  changed in this step.
+- Shared with the desktop harness, moved out of `desktop/`: `host/`
+  (`KmlReader`, `Placemark`, `ImportedFile`, `KmlFeatures`: placemarks
+  to core features; `MgrsFormats`: MGRS and m/km) and `swing/`
+  (`BasicIcons`, `Symbols`). `FeatureSource` gained `refreshSources()`,
+  called on the event thread before a file search, so a host can list
+  its files where its API allows it.
+- TAK-X ports (`com.s2underground.quicksearch.takx`, outside
+  `com.atakmap.*`):
+  - `TakxMapItems`: TAK-X's map objects as the core's map items, by
+    group name, one reused item view as on ATAK. Visible = TAK-X's
+    visibility; listed = shown in TAK-X's explorer and not transient.
+    Imported files' own objects are not items.
+  - `TakxFiles`: TAK-X's `IKmlLayerService` can only load KML, not hand
+    back its features, so the KML / KMZ files imported into TAK-X are
+    found as file map objects and read with `host/KmlReader`; a file is
+    read again when its path, date or size changes.
+  - `TakxMapControl`: your position from TAK-X's location provider
+    (else the core uses the globe centre); go to = centre on a marker or
+    point (fitting an 800 m box when zoomed further out) or fit a line or
+    area on the globe, then select the object; right-click also opens
+    its TAK-X menu. The pin goes through TAK-X's point dropper as a CoT
+    marker with the core's type, and its colour and remarks are set as
+    TAK-X makes it (colour as the "color" value, as on ATAK); TAK-X
+    names it. No point dropper: a line under the pane says so.
+  - `TakxIcons`: a map object's own TAK-X icon, else `BasicIcons`.
+  - `QuickSearchTakxPlugin`: the `@AppPlugin`; TAK-X's services are
+    optional (missing: that part does nothing). It searches again each
+    time the panel is shown, as on ATAK.
+- Build like Blast's TAK-X build: JDK 17 toolchain, and `checkIndex`
+  indexes the jar as TAK-X 5.8 does (Jandex 2.4.3), since TAK-X silently
+  skips a jar it can't index.
+
+Checks (10 tests in `takx/`, plus the 31 in `desktop/`):
+
+- `TakxGlueTest`, against TAK-X's own classes with stand-ins for its
+  services: map objects walked by group (files left out); the core
+  searching TAK-X objects (hidden left out and not counted); distances
+  from TAK-X's position; KML files imported into TAK-X searched, and a
+  changed file read again; go to selects, right-click opens the menu; a
+  removed object logged and searched again; fit and pan; the pin's type,
+  colour, remarks and position (set once); no point dropper reported.
+- Test-only stand-ins (`takx/src/testStubs`) for classes TAK-X keeps in
+  other jars of its install (Android's Parcelable, TAK-X's marshal
+  registry, two small types), so its coordinate classes load outside
+  TAK-X; TAK-X injects its point dropper builder's icon set manager, and
+  the test does that too. JOGL and Jackson (open source, shipped by
+  TAK-X) are test-only dependencies.
+- Not checked until it runs in TAK-X: the panel docking, real map
+  objects and imported files, icons, selection and menus, the point
+  dropper.
 
 ## Build notes
 

@@ -21,6 +21,8 @@ import com.atakmap.android.quicksearch.plugin.core.screen.ResultRow;
 import com.atakmap.android.quicksearch.plugin.core.screen.Screen;
 import com.atakmap.android.quicksearch.plugin.core.screen.SearchScreen;
 import com.atakmap.android.quicksearch.plugin.core.screen.Text;
+import com.atakmap.android.quicksearch.plugin.host.MgrsFormats;
+import com.atakmap.android.quicksearch.plugin.host.Placemark;
 
 import java.io.IOException;
 import java.util.ArrayList;
@@ -93,7 +95,7 @@ public class DesktopWorkflowTest {
         rec = new Recorder();
         map = new DesktopMap(view, markers, rec);
         index = new FeatureIndex(imports);
-        app = new QuickSearchApp(CoreGrids.INSTANCE, new DesktopFormats(),
+        app = new QuickSearchApp(CoreGrids.INSTANCE, new MgrsFormats(),
                 map, markers, index, rec, rec);
     }
 

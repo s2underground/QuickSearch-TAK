@@ -1,5 +1,9 @@
 package com.atakmap.android.quicksearch.plugin.desktop;
 
+import com.atakmap.android.quicksearch.plugin.host.ImportedFile;
+import com.atakmap.android.quicksearch.plugin.host.Placemark;
+import com.atakmap.android.quicksearch.plugin.swing.Symbols;
+
 import java.awt.BasicStroke;
 import java.awt.Color;
 import java.awt.Font;

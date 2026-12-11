@@ -1,4 +1,4 @@
-package com.atakmap.android.quicksearch.plugin.desktop;
+package com.atakmap.android.quicksearch.plugin.host;
 
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertNull;
@@ -6,6 +6,7 @@ import static org.junit.Assert.assertTrue;
 import static org.junit.Assert.fail;
 
 import com.atakmap.android.quicksearch.plugin.core.Features;
+import com.atakmap.android.quicksearch.plugin.desktop.Samples;
 
 import java.io.ByteArrayInputStream;
 import java.io.File;

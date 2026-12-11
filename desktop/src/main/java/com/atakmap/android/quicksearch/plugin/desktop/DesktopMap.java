@@ -4,6 +4,7 @@ import com.atakmap.android.quicksearch.plugin.core.Features;
 import com.atakmap.android.quicksearch.plugin.core.Hit;
 import com.atakmap.android.quicksearch.plugin.core.overlay.Pin;
 import com.atakmap.android.quicksearch.plugin.core.port.MapControl;
+import com.atakmap.android.quicksearch.plugin.host.Placemark;
 
 /**
  * The desktop host's map for the core: its view, your position (a

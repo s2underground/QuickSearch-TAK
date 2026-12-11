@@ -1,4 +1,4 @@
-package com.atakmap.android.quicksearch.plugin.desktop;
+package com.atakmap.android.quicksearch.plugin.host;
 
 import com.atakmap.android.quicksearch.plugin.core.Features;
 

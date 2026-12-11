@@ -1,4 +1,4 @@
-package com.atakmap.android.quicksearch.plugin.desktop;
+package com.atakmap.android.quicksearch.plugin.swing;
 
 import java.awt.BasicStroke;
 import java.awt.Color;
@@ -6,17 +6,17 @@ import java.awt.Graphics2D;
 import java.awt.geom.Ellipse2D;
 import java.awt.geom.Path2D;
 
-/** The shapes the desktop draws on its map and in result rows. */
-final class Symbols {
+/** Shapes the Swing hosts draw on their maps and in result rows. */
+public final class Symbols {
 
-    static final Color OUTLINE = new Color(0x101010), SELF = new Color(0x2196F3),
+    public static final Color OUTLINE = new Color(0x101010), SELF = new Color(0x2196F3),
             SELECTED = new Color(0x00E5FF);
 
     private Symbols() {
     }
 
     /** A marker: a filled circle with a dark edge. */
-    static void marker(Graphics2D g, double x, double y, double r,
+    public static void marker(Graphics2D g, double x, double y, double r,
             int argb) {
         Ellipse2D e = new Ellipse2D.Double(x - r, y - r, 2 * r, 2 * r);
         g.setColor(new Color(argb | 0xFF000000));
@@ -27,7 +27,7 @@ final class Symbols {
     }
 
     /** A point from a file: a diamond. */
-    static void diamond(Graphics2D g, double x, double y, double r,
+    public static void diamond(Graphics2D g, double x, double y, double r,
             int argb) {
         Path2D p = new Path2D.Double();
         p.moveTo(x, y - r);
@@ -43,7 +43,7 @@ final class Symbols {
     }
 
     /** A line or area from a file, as a row icon: an outlined square. */
-    static void area(Graphics2D g, double x, double y, double r, int argb) {
+    public static void area(Graphics2D g, double x, double y, double r, int argb) {
         Color c = new Color(argb | 0xFF000000);
         g.setColor(new Color(c.getRed(), c.getGreen(), c.getBlue(), 70));
         g.fill(new java.awt.geom.Rectangle2D.Double(x - r, y - r, 2 * r,
@@ -55,7 +55,7 @@ final class Symbols {
     }
 
     /** A position: a crosshair in a circle. */
-    static void position(Graphics2D g, double x, double y, double r,
+    public static void position(Graphics2D g, double x, double y, double r,
             Color c) {
         g.setColor(c);
         g.setStroke(new BasicStroke(2f));
@@ -74,7 +74,7 @@ final class Symbols {
     }
 
     /** Your position: a blue dot with a white ring. */
-    static void self(Graphics2D g, double x, double y) {
+    public static void self(Graphics2D g, double x, double y) {
         g.setColor(Color.WHITE);
         g.fill(new Ellipse2D.Double(x - 9, y - 9, 18, 18));
         g.setColor(SELF);
@@ -82,7 +82,7 @@ final class Symbols {
     }
 
     /** A ring around what was last gone to. */
-    static void ring(Graphics2D g, double x, double y, double r) {
+    public static void ring(Graphics2D g, double x, double y, double r) {
         g.setColor(SELECTED);
         g.setStroke(new BasicStroke(2.5f));
         g.draw(new Ellipse2D.Double(x - r, y - r, 2 * r, 2 * r));

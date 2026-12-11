@@ -1,4 +1,4 @@
-package com.atakmap.android.quicksearch.plugin.desktop;
+package com.atakmap.android.quicksearch.plugin.host;
 
 import com.atakmap.android.quicksearch.plugin.core.Mgrs;
 import com.atakmap.android.quicksearch.plugin.core.port.Formats;
@@ -6,10 +6,10 @@ import com.atakmap.android.quicksearch.plugin.core.port.Formats;
 import java.util.Locale;
 
 /**
- * Positions and distances on the desktop: MGRS (ATAK's default display)
- * and metres / kilometres.
+ * Positions and distances for hosts without ATAK's display settings:
+ * MGRS (ATAK's default display) and metres / kilometres.
  */
-public final class DesktopFormats implements Formats {
+public final class MgrsFormats implements Formats {
 
     @Override
     public String point(double lat, double lon) {

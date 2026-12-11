@@ -1,5 +1,8 @@
 package com.atakmap.android.quicksearch.plugin.desktop;
 
+import com.atakmap.android.quicksearch.plugin.host.ImportedFile;
+import com.atakmap.android.quicksearch.plugin.host.KmlReader;
+
 import java.io.File;
 import java.io.IOException;
 import java.util.ArrayList;

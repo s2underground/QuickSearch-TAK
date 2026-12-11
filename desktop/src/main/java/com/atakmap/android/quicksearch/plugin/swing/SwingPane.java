@@ -24,10 +24,10 @@ import java.awt.Dimension;
 import java.awt.FlowLayout;
 import java.awt.Font;
 import java.awt.Graphics;
+import java.awt.Graphics2D;
 import java.awt.GridLayout;
 import java.awt.Rectangle;
 import java.awt.RenderingHints;
-import java.awt.Graphics2D;
 import java.awt.event.MouseAdapter;
 import java.awt.event.MouseEvent;
 import java.util.ArrayList;
@@ -224,6 +224,11 @@ public final class SwingPane extends JPanel implements Pane {
         debounce.stop();
         final FileSearch job = app.begin(input.getText());
         if (job != null) {
+            try {
+                files.refreshSources();
+            } catch (RuntimeException e) {
+                log.warn("could not list imported files", e);
+            }
             try {
                 worker.execute(() -> searchFiles(job));
             } catch (RejectedExecutionException e) {

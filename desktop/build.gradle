@@ -27,6 +27,7 @@ sourceSets {
         java {
             srcDirs = ['src/main/java', '../app/src/main/java']
             include 'com/atakmap/android/quicksearch/plugin/core/**'
+            include 'com/atakmap/android/quicksearch/plugin/host/**'
             include 'com/atakmap/android/quicksearch/plugin/swing/**'
             include 'com/atakmap/android/quicksearch/plugin/desktop/**'
         }

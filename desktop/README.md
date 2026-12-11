@@ -14,8 +14,11 @@ doesn't include this folder, and `git archive` leaves it out
 - QuickSearch's core, compiled straight from
   `../app/src/main/java/.../core`, unchanged.
 - `src/.../swing/SwingPane`: the search pane in Swing, in the ATAK pane's
-  dark style (search box, status line, result rows, **Drop pin**). This is
-  the part meant for TAK-X, whose panels are Swing.
+  dark style (search box, status line, result rows, **Drop pin**), with
+  basic row icons. The TAK-X build uses it too (TAK-X panels are Swing).
+- `src/.../host/`: pieces any non-ATAK host can use, shared with the
+  TAK-X build (`../takx`): the KML/KMZ reader, the placemark-to-feature
+  step (`KmlFeatures`) and MGRS / metric display (`MgrsFormats`).
 - `src/.../desktop/`: a window with an offline map (a latitude/longitude
   grid, no map tiles), markers in groups, imported KML/KMZ files and your
   position, plus sample data.

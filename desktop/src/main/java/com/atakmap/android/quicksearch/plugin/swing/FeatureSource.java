@@ -13,6 +13,14 @@ import java.util.List;
 public interface FeatureSource extends ImportedFeatures {
 
     /**
+     * Before a file search, on the event thread: look for files added or
+     * removed since the last one (cheap; the reading happens in
+     * {@link #ensureBuilt}). As the ATAK plugin's refreshSources.
+     */
+    default void refreshSources() {
+    }
+
+    /**
      * The current index, (re)built first if {@link #indexing()}. Called on
      * the pane's background thread; may take a while.
      */

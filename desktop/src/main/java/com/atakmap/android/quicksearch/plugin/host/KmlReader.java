@@ -1,4 +1,4 @@
-package com.atakmap.android.quicksearch.plugin.desktop;
+package com.atakmap.android.quicksearch.plugin.host;
 
 import com.atakmap.android.quicksearch.plugin.core.Features;
 
@@ -34,8 +34,8 @@ import org.xml.sax.SAXParseException;
 /**
  * Reads the placemarks of a KML or KMZ file: names, descriptions,
  * ExtendedData, folders, geometry and the colours of their styles. The
- * desktop host's stand-in for ATAK's own importer, enough to search and
- * draw a file; not a full KML implementation (no network links, regions,
+ * stand-in for ATAK's own importer in hosts without one (the desktop,
+ * TAK-X), enough to search and draw a file; not a full KML implementation (no network links, regions,
  * models or ground overlays).
  *
  * <p>Files are untrusted: DTDs are refused (no entities, no external

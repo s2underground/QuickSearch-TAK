@@ -1,0 +1,135 @@
+// QuickSearch for TAK-X: QuickSearch's core (from the ATAK plugin's
+// sources, unchanged) with the shared Swing pane and KML reader
+// (../desktop), as a TAK-X app plugin.
+//
+// It compiles against jars from a TAK-X install (licensed: never commit
+// them). Point the build at them with ONE of:
+//   -PtakxInstallDir="C:/Program Files/TAKX-CIV"   (an installed TAK-X)
+//   -PtakxLibs=/path/to/folder                     (the four jars copied)
+//
+//   gradle jar       build/libs/plugin.quicksearch-<version>.jar
+//   gradle build     the jar, checked as TAK-X indexes it (checkIndex)
+//   gradle install   copy it into <takxInstallDir>/plugins
+plugins {
+    id 'java'
+}
+
+version = '0.1.0'
+
+ext {
+    takxInstallDir = findProperty('takxInstallDir') ?: 'C:/Program Files/TAKX-CIV'
+    takxLibs = findProperty('takxLibs') ?: "${takxInstallDir}/load"
+    takxVersion = '5.8.0'
+    takKernelVersion = '9.11.5'
+    worldwindVersion = '2.2.1-TAKX-4'
+}
+
+repositories {
+    flatDir {
+        dirs takxLibs, "${takxInstallDir}/load", "${takxInstallDir}/lib",
+                "${takxInstallDir}/modules/gov/tak/kernel/main"
+    }
+    mavenCentral()
+}
+
+// checkIndex (below): index the built jar the way TAK-X does.
+sourceSets {
+    indexCheck {
+    }
+}
+
+dependencies {
+    // Provided by TAK-X at run time: compile against them, don't bundle.
+    compileOnly "gov.takx:platform:$takxVersion"
+    compileOnly "gov.tak.kernel:takkernel-shared:$takKernelVersion"
+    compileOnly "gov.tak.kernel:takkernel-engine:$takKernelVersion"
+    compileOnly "gov.nasa:worldwind:$worldwindVersion"
+    compileOnly 'jakarta.annotation:jakarta.annotation-api:2.1.1'
+    compileOnly 'jakarta.enterprise:jakarta.enterprise.cdi-api:4.0.1'
+    compileOnly 'org.slf4j:slf4j-api:2.0.3'
+
+    // The class indexer TAK-X 5.8 uses when it scans plugin jars.
+    indexCheckImplementation 'org.jboss:jandex:2.4.3.Final'
+
+    // Tests run the TAK-X glue against TAK-X's own classes (stand-ins
+    // for its services), so they need the same jars at run time.
+    testImplementation 'junit:junit:4.13.2'
+    testImplementation "gov.takx:platform:$takxVersion"
+    testImplementation "gov.tak.kernel:takkernel-shared:$takKernelVersion"
+    testImplementation "gov.tak.kernel:takkernel-engine:$takKernelVersion"
+    testImplementation "gov.nasa:worldwind:$worldwindVersion"
+    testImplementation 'org.slf4j:slf4j-api:2.0.3'
+    // The TAK-X API's globe types extend JOGL's (open source), which
+    // TAK-X ships in its install: the test stand-ins need them to load.
+    testRuntimeOnly 'org.jogamp.jogl:jogl-all:2.3.2'
+    testRuntimeOnly 'org.jogamp.gluegen:gluegen-rt:2.3.2'
+    // TAK-X's coordinate classes carry Jackson annotations; TAK-X ships it.
+    testRuntimeOnly 'com.fasterxml.jackson.core:jackson-databind:2.17.2'
+    testRuntimeOnly 'org.slf4j:slf4j-simple:2.0.3'
+}
+
+sourceSets {
+    main {
+        java {
+            srcDirs = ['src/main/java', '../app/src/main/java',
+                       '../desktop/src/main/java']
+            include 'com/atakmap/android/quicksearch/plugin/core/**'
+            include 'com/atakmap/android/quicksearch/plugin/host/**'
+            include 'com/atakmap/android/quicksearch/plugin/swing/**'
+            // The plugin class stays out of com.atakmap.* (TAK-X's own
+            // kernel packages), like the Raven example's com.acme.*.
+            include 'com/s2underground/quicksearch/takx/**'
+        }
+    }
+    test {
+        java {
+            // Stand-ins for TAK-X's marshal registry, which is in a jar
+            // this build doesn't use; its coordinate classes need it to load.
+            srcDir 'src/testStubs/java'
+        }
+    }
+}
+
+// Compile with a JDK 17 compiler, as TAK-X runs Java 17. Not just
+// --release 17: javac 21+ writes unnamed MethodParameters entries for enum
+// constructors, and TAK-X 5.8's class indexer (Jandex 2.4.3) can't store
+// them, so TAK-X silently skips the whole plugin (see checkIndex).
+java {
+    toolchain {
+        languageVersion = JavaLanguageVersion.of(17)
+    }
+}
+
+tasks.withType(JavaCompile).configureEach {
+    options.encoding = 'UTF-8'
+    options.compilerArgs += ['-Xlint:all', '-Xlint:-serial', '-Xlint:-processing', '-Xlint:-classfile']
+}
+
+// Named like TAK-X's own plugins ("plugin.<name>"): other plugins refer to
+// a plugin by this file name.
+jar {
+    archiveFileName = "plugin.quicksearch-${version}.jar"
+}
+
+// Fails the build if TAK-X couldn't index the jar (it would ignore it).
+tasks.register('checkIndex', JavaExec) {
+    group = 'verification'
+    description = 'Index the plugin jar as TAK-X 5.8 does (Jandex 2.4.3)'
+    dependsOn jar
+    classpath = sourceSets.indexCheck.runtimeClasspath
+    mainClass = 'IndexCheck'
+    args jar.archiveFile.get().asFile.path
+}
+check.dependsOn checkIndex
+
+test {
+    systemProperty 'java.awt.headless', 'true'
+}
+
+tasks.register('install', Copy) {
+    group = 'build'
+    description = 'Copy the plugin jar into <takxInstallDir>/plugins'
+    dependsOn jar, checkIndex
+    from jar.archiveFile
+    into "${takxInstallDir}/plugins"
+}

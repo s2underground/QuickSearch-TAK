@@ -6,7 +6,6 @@ import static org.junit.Assert.assertTrue;
 
 import com.atakmap.android.quicksearch.plugin.core.CoreGrids;
 import com.atakmap.android.quicksearch.plugin.core.Texts;
-import com.atakmap.android.quicksearch.plugin.desktop.DesktopFormats;
 import com.atakmap.android.quicksearch.plugin.desktop.DesktopIcons;
 import com.atakmap.android.quicksearch.plugin.desktop.DesktopMap;
 import com.atakmap.android.quicksearch.plugin.desktop.FeatureIndex;
@@ -15,6 +14,7 @@ import com.atakmap.android.quicksearch.plugin.desktop.Marker;
 import com.atakmap.android.quicksearch.plugin.desktop.Markers;
 import com.atakmap.android.quicksearch.plugin.desktop.Samples;
 import com.atakmap.android.quicksearch.plugin.desktop.Viewport;
+import com.atakmap.android.quicksearch.plugin.host.MgrsFormats;
 
 import java.awt.Component;
 import java.awt.event.InputEvent;
@@ -88,7 +88,7 @@ public class SwingPaneTest {
                     menus.add(what);
                 }
             });
-            pane = new SwingPane(CoreGrids.INSTANCE, new DesktopFormats(),
+            pane = new SwingPane(CoreGrids.INSTANCE, new MgrsFormats(),
                     map, markers, new FeatureIndex(imports),
                     new DesktopIcons(), (m, t) -> warnings.add(m));
         });
