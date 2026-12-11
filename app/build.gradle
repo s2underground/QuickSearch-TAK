@@ -9,7 +9,9 @@
 buildscript {
 
     ext.PLUGIN_VERSION = "1.0"
-    ext.ATAK_VERSION = '5.6.0'
+    // Release builds target 5.6.0. Test builds for the developer ATAK on
+    // the test tablet (5.5.1) pass -PatakVersion=5.5.0.
+    ext.ATAK_VERSION = project.findProperty('atakVersion') ?: '5.6.0'
 
     def takdevVersion = '3.+'
 
