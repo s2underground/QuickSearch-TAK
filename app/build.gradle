@@ -246,6 +246,12 @@ android {
     testOptions {
         // ATAK classes touched by the unit tests may log through android.util
         unitTests.returnDefaultValues = true
+        // Regenerate the golden files on purpose, then review the diff:
+        // ./gradlew testCivDebugUnitTest -Pquicksearch.golden.update=true
+        unitTests.all {
+            systemProperty 'quicksearch.golden.update',
+                    project.findProperty('quicksearch.golden.update') ?: 'false'
+        }
     }
 
     lint {

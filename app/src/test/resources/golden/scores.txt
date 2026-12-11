@@ -1,0 +1,364 @@
+# SearchScorer.normalize
+"Test Point 1" -> "test point 1"
+"  ALPHA-1  " -> "alpha 1"
+"Café Rouge" -> "cafe rouge"
+"Ünited" -> "united"
+"Ñandú" -> "nandu"
+"İstanbul" -> "istanbul"
+"ISTANBUL" -> "istanbul"
+"ΑΘΗΝΑ" -> "αθηνα"
+"東京 Station" -> "東京 station"
+"a_b-c.d/e" -> "a b c d e"
+"6\" main" -> "6 main"
+"!!!" -> ""
+"" -> ""
+"ﬁre" -> "ﬁre"
+"Ａｌｐｈａ" -> "ａｌｐｈａ"
+"x́y" -> "xy"
+"Straße" -> "straße"
+"١٢٣ abc" -> "١٢٣ abc"
+
+# SearchScorer.doc: normalized fields and word lists
+"Test Point 1"
+  NAME text="test point 1" words=[test, point, 1, testpoint1]
+  REMARKS text=""
+  TYPE text="b m p s m spot" words=[b, m, p, s, m, spot, bmpsmspot]
+  GROUP text="user objects" words=[user, objects, userobjects]
+"Test Point 2"
+  NAME text="test point 2" words=[test, point, 2, testpoint2]
+  REMARKS text="near the gate"
+  TYPE text="b m p s m spot" words=[b, m, p, s, m, spot, bmpsmspot]
+  GROUP text="user objects" words=[user, objects, userobjects]
+"Fire Line 2"
+  NAME text="fire line 2" words=[fire, line, 2, fireline2]
+  REMARKS text="dozer line hot spots"
+  TYPE text="u d f drawing shape" words=[u, d, f, drawing, shape, udfdrawingshape]
+  GROUP text="division alpha" words=[division, alpha, divisionalpha]
+"Water 2"
+  NAME text="water 2" words=[water, 2, water2]
+  REMARKS text=""
+  TYPE text="a f g friendly" words=[a, f, g, friendly, afgfriendly]
+  GROUP text="" words=[]
+"ALPHA-1"
+  NAME text="alpha 1" words=[alpha, 1, alpha1]
+  REMARKS text="team lead"
+  TYPE text="a f g u c friendly" words=[a, f, g, u, c, friendly, afgucfriendly]
+  GROUP text="cursor on target" words=[cursor, on, target, cursorontarget]
+"Bravo-2"
+  NAME text="bravo 2" words=[bravo, 2, bravo2]
+  REMARKS text=""
+  TYPE text="a f g friendly" words=[a, f, g, friendly, afgfriendly]
+  GROUP text="cursor on target" words=[cursor, on, target, cursorontarget]
+"alpha1"
+  NAME text="alpha1" words=[alpha1, alpha, 1]
+  REMARKS text=""
+  TYPE text="" words=[]
+  GROUP text="" words=[]
+"Café Rouge"
+  NAME text="cafe rouge" words=[cafe, rouge, caferouge]
+  REMARKS text="rendez vous"
+  TYPE text="b m p w waypoint" words=[b, m, p, w, waypoint, bmpwwaypoint]
+  GROUP text="restaurants" words=[restaurants]
+"Ünited Hydrant"
+  NAME text="united hydrant" words=[united, hydrant, unitedhydrant]
+  REMARKS text=""
+  TYPE text="b m p s m spot" words=[b, m, p, s, m, spot, bmpsmspot]
+  GROUP text="" words=[]
+"Hydrant 14"
+  NAME text="hydrant 14" words=[hydrant, 14, hydrant14]
+  REMARKS text="flow 1500 gpm 6 main"
+  TYPE text="kml point fire hydrant" words=[kml, point, fire, hydrant, kmlpointfirehydrant]
+  GROUP text="hydrants division bravo" words=[hydrants, division, bravo, hydrantsdivisionbravo]
+"Helispot H-1"
+  NAME text="helispot h 1" words=[helispot, h, 1, helispoth1]
+  REMARKS text="helitack base"
+  TYPE text="a f a friendly" words=[a, f, a, friendly, afafriendly]
+  GROUP text="" words=[]
+"Staging Area"
+  NAME text="staging area" words=[staging, area, stagingarea]
+  REMARKS text="staging for engines"
+  TYPE text="u d r drawing shape" words=[u, d, r, drawing, shape, udrdrawingshape]
+  GROUP text="incident" words=[incident]
+"Medevac LZ"
+  NAME text="medevac lz" words=[medevac, lz, medevaclz]
+  REMARKS text="casevac"
+  TYPE text="b r f h c casevac medevac" words=[b, r, f, h, c, casevac, medevac, brfhccasevacmedevac]
+  GROUP text="" words=[]
+"Hostile OP"
+  NAME text="hostile op" words=[hostile, op, hostileop]
+  REMARKS text="observed 0600"
+  TYPE text="a h g hostile enemy" words=[a, h, g, hostile, enemy, ahghostileenemy]
+  GROUP text="" words=[]
+"Checkpoint 7"
+  NAME text="checkpoint 7" words=[checkpoint, 7, checkpoint7]
+  REMARKS text=""
+  TYPE text="b m p c checkpoint" words=[b, m, p, c, checkpoint, bmpccheckpoint]
+  GROUP text="route blue" words=[route, blue, routeblue]
+"Route Blue"
+  NAME text="route blue" words=[route, blue, routeblue]
+  REMARKS text="msr"
+  TYPE text="b m r route" words=[b, m, r, route, bmrroute]
+  GROUP text="" words=[]
+""
+  NAME text="" words=[]
+  REMARKS text="only remarks fire"
+  TYPE text="" words=[]
+  GROUP text="" words=[]
+"Ñandú"
+  NAME text="nandu" words=[nandu]
+  REMARKS text=""
+  TYPE text="" words=[]
+  GROUP text="" words=[]
+"İstanbul"
+  NAME text="istanbul" words=[istanbul]
+  REMARKS text=""
+  TYPE text="" words=[]
+  GROUP text="" words=[]
+"ΑΘΗΝΑ"
+  NAME text="αθηνα" words=[αθηνα]
+  REMARKS text=""
+  TYPE text="" words=[]
+  GROUP text="" words=[]
+"東京 Station"
+  NAME text="東京 station" words=[東京, station, 東京station]
+  REMARKS text=""
+  TYPE text="" words=[]
+  GROUP text="" words=[]
+"x"
+  NAME text="x" words=[x]
+  REMARKS text=""
+  TYPE text="" words=[]
+  GROUP text="" words=[]
+"The quick brown fox jumps over the lazy dog near the old mill by the river"
+  NAME text="the quick brown fox jumps over the lazy dog near the old mill by the river" words=[the, quick, brown, fox, jumps, over, the, lazy, dog, near, the, old, mill, by, the, river]
+  REMARKS text=""
+  TYPE text="" words=[]
+  GROUP text="" words=[]
+"Grid 35"
+  NAME text="grid 35" words=[grid, 35, grid35]
+  REMARKS text="seen at 35 2271 80 8431"
+  TYPE text="" words=[]
+  GROUP text="" words=[]
+"Long Remarks"
+  NAME text="long remarks" words=[long, remarks, longremarks]
+  REMARKS text="word0 word1 word2 word3 word4 word5 word6 word7 word8 word9 word10 word11 word12...(2217)"
+  TYPE text="" words=[]
+  GROUP text="notes" words=[notes]
+
+# SearchScorer.score: query -> docs that match, best first as scored
+"test" words=[test]
+  "Test Point 1" = 700
+  "Test Point 2" = 700
+"Test Point" words=[test, point]
+  "Test Point 1" = 1050
+  "Test Point 2" = 1050
+"test point 1" words=[test, point, 1]
+  "Test Point 1" = 2100
+"tset" words=[tset]
+  "Test Point 1" = 100
+  "Test Point 2" = 100
+"tes" words=[tes]
+  "Test Point 1" = 700
+  "Test Point 2" = 700
+  "Long Remarks" = 40
+"teest" words=[teest]
+  "Test Point 1" = 100
+  "Test Point 2" = 100
+"point 2" words=[point, 2]
+  "Test Point 2" = 700
+"fire 2" words=[fire, 2]
+  "Fire Line 2" = 750
+"fire" words=[fire]
+  "Fire Line 2" = 700
+  "Hydrant 14" = 70
+  "" = 140
+"fier" words=[fier]
+  "Fire Line 2" = 100
+"2" words=[2]
+  "Test Point 2" = 350
+  "Fire Line 2" = 350
+  "Water 2" = 350
+  "Bravo-2" = 350
+  "Grid 35" = 120
+  "Long Remarks" = 140
+"1" words=[1]
+  "Test Point 1" = 350
+  "ALPHA-1" = 350
+  "alpha1" = 350
+  "Hydrant 14" = 300
+  "Helispot H-1" = 350
+  "Grid 35" = 80
+  "Long Remarks" = 140
+"alpha1" words=[alpha1]
+  "ALPHA-1" = 350
+  "alpha1" = 1500
+"alpha 1" words=[alpha, 1]
+  "ALPHA-1" = 1750
+  "alpha1" = 750
+"alpha-1" words=[alpha, 1]
+  "ALPHA-1" = 1750
+  "alpha1" = 750
+"bravo2" words=[bravo2]
+  "Bravo-2" = 350
+"BRAVO 2" words=[bravo, 2]
+  "Bravo-2" = 1750
+"cafe" words=[cafe]
+  "Café Rouge" = 700
+"café" words=[cafe]
+  "Café Rouge" = 700
+"CAFE ROUGE" words=[cafe, rouge]
+  "Café Rouge" = 1750
+"rouge cafe" words=[rouge, cafe]
+  "Café Rouge" = 750
+"hydrant" words=[hydrant]
+  "Ünited Hydrant" = 350
+  "Hydrant 14" = 700
+"hydrnt" words=[hydrnt]
+  "Ünited Hydrant" = 100
+  "Hydrant 14" = 100
+"hyrdant" words=[hyrdant]
+  "Ünited Hydrant" = 100
+  "Hydrant 14" = 100
+"hydrants" words=[hydrants]
+  "Ünited Hydrant" = 100
+  "Hydrant 14" = 100
+"united" words=[united]
+  "Ünited Hydrant" = 700
+"spot" words=[spot]
+  "Test Point 1" = 70
+  "Test Point 2" = 70
+  "Fire Line 2" = 120
+  "Ünited Hydrant" = 70
+  "Helispot H-1" = 200
+"friendly" words=[friendly]
+  "Water 2" = 70
+  "ALPHA-1" = 70
+  "Bravo-2" = 70
+  "Helispot H-1" = 70
+"hostile" words=[hostile]
+  "Hostile OP" = 700
+"enemy" words=[enemy]
+  "Hostile OP" = 70
+"medevac" words=[medevac]
+  "Medevac LZ" = 700
+"division" words=[division]
+  "Fire Line 2" = 80
+  "Hydrant 14" = 70
+"division alpha" words=[division, alpha]
+  "Fire Line 2" = 150
+"cursor" words=[cursor]
+  "ALPHA-1" = 80
+  "Bravo-2" = 80
+"nandu" words=[nandu]
+  "Ñandú" = 1500
+"istanbul" words=[istanbul]
+  "İstanbul" = 1500
+"αθηνα" words=[αθηνα]
+  "ΑΘΗΝΑ" = 1500
+"東京" words=[東京]
+  "東京 Station" = 700
+"station" words=[station]
+  "東京 Station" = 350
+"x" words=[x]
+  "x" = 1500
+  "The quick brown fox jumps over the lazy dog near the old mill by the river" = 200
+"quick fox" words=[quick, fox]
+  "The quick brown fox jumps over the lazy dog near the old mill by the river" = 700
+"mill" words=[mill]
+  "The quick brown fox jumps over the lazy dog near the old mill by the river" = 350
+"lazy dogs" words=[lazy, dogs]
+  "The quick brown fox jumps over the lazy dog near the old mill by the river" = 450
+"1500" words=[1500]
+  "Hydrant 14" = 140
+"6" words=[6]
+  "Hydrant 14" = 140
+  "Hostile OP" = 80
+  "Long Remarks" = 140
+"gpm" words=[gpm]
+  "Hydrant 14" = 140
+"0600" words=[0600]
+  "Hostile OP" = 140
+"35" words=[35]
+  "Grid 35" = 350
+  "Long Remarks" = 140
+"35.2271, -80.8431" words=[35, 2271, 80, 8431]
+  "Grid 35" = 770
+"zebra" words=[zebra]
+"" words=[]
+"   " words=[]
+"!!!" words=[]
+"r" words=[r]
+  "Test Point 1" = 40
+  "Test Point 2" = 80
+  "Fire Line 2" = 200
+  "Water 2" = 200
+  "ALPHA-1" = 40
+  "Bravo-2" = 200
+  "Café Rouge" = 300
+  "Ünited Hydrant" = 200
+  "Hydrant 14" = 200
+  "Helispot H-1" = 40
+  "Staging Area" = 200
+  "Medevac LZ" = 70
+  "Hostile OP" = 80
+  "Checkpoint 7" = 80
+  "Route Blue" = 700
+  "" = 120
+  "The quick brown fox jumps over the lazy dog near the old mill by the river" = 300
+  "Grid 35" = 200
+  "Long Remarks" = 300
+"msr" words=[msr]
+  "Route Blue" = 200
+"blue" words=[blue]
+  "Checkpoint 7" = 70
+  "Route Blue" = 350
+"lead" words=[lead]
+  "ALPHA-1" = 140
+"zzzz9" words=[zzzz9]
+"remarksword" words=[remarksword]
+  "Long Remarks" = 140
+
+# SearchScorer.withinOneEdit
+"test" "test" -> true
+"test" "tset" -> true
+"test" "tests" -> true
+"test" "tes" -> true
+"test" "best" -> true
+"test" "tsst" -> true
+"test" "etst" -> true
+"test" "stet" -> false
+"hydrant" "hydrnt" -> true
+"hydrant" "hyrdant" -> true
+"hydrant" "hydranst" -> true
+"abcd" "abdc" -> true
+"abcd" "badc" -> false
+"abcd" "abcdef" -> false
+"" "a" -> true
+"a" "" -> true
+"" "" -> true
+"ab" "ba" -> true
+"abc" "acb" -> true
+"abc" "xbc" -> true
+"abc" "axc" -> true
+
+# SearchScorer.wordScore (name rules) and scanWordScore (remarks rules)
+"test" in "test point 1" -> name 80, remarks 70
+"test point 1" in "test point 1" -> name 100, remarks 70
+"point" in "test point 1" -> name 70, remarks 70
+"poi" in "test point 1" -> name 60, remarks 60
+"oint" in "test point 1" -> name 40, remarks 40
+"1" in "alpha1" -> name 70, remarks 70
+"alpha" in "alpha1" -> name 80, remarks 70
+"lpha" in "alpha1" -> name 40, remarks 40
+"tset" in "test point" -> name 20, remarks 0
+"tes" in "test point" -> name 80, remarks 60
+"pont" in "test point" -> name 20, remarks 0
+"poitn" in "test point" -> name 20, remarks 0
+"x" in "" -> name 0, remarks n/a
+"" in "abc" -> name 0, remarks n/a
+"a1" in "a1b2" -> name 80, remarks 70
+"b2" in "a1b2" -> name 40, remarks 70
+"1b" in "a1b2" -> name 40, remarks 70
+"word12" in "word1 word12 word123" -> name 70, remarks 70
+"word1" in "word12 word1" -> name 80, remarks 70
+"ord1" in "word1" -> name 40, remarks 40

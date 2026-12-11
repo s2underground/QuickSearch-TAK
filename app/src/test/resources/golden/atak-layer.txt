@@ -1,0 +1,305 @@
+# Constants
+MAX_RESULTS=200 DEBOUNCE_MS=200 KEYBOARD_DELAY_MS=150 ZOOM_IN_IF_COARSER_THAN=3.0 COORD_VIEW_HALF_WIDTH_M=400.0
+MAX_FEATURES=100000 MAX_TEXT_CHARS=4000000 SNIPPET_CHARS=140
+
+# Texts (res/values/strings.xml)
+app_name = "QuickSearch"
+app_desc = "Search bar for the map. Find markers, shapes, routes and features in imported KML/KMZ, shapefile and GPX files by name, description, icon or group, and jump to any coordinate you paste (MGRS, UTM, lat/lon, map links)."
+search_hint = "Name, callsign, remarks, or coordinates"
+clear = "Clear search"
+status_hint = "Search markers and imported files (KML/KMZ, shapefiles, GPX) by name, description, icon or group, or paste a coordinate (MGRS, UTM, lat/lon, map link)."
+status_from_self = "Distances from you."
+status_from_center = "Distances from map center."
+status_coordinate = "Coordinate recognized."
+status_none = "No matches. Map items searched: %1$d. Imported features searched: %2$d."
+status_indexing = "Reading imported files…"
+status_searching_files = "Searching imported files…"
+status_many = "Too many matches; showing the top %1$d."
+row_go_to = "Go to %1$s"
+row_read_as = "Read as %1$s · %2$s"
+row_pin = "Drop pin"
+pin_remarks = "Dropped by QuickSearch from: %1$s"
+fmt_dd = "decimal degrees"
+fmt_dm = "degrees, minutes"
+fmt_dms = "degrees, minutes, seconds"
+fmt_link = "map link"
+plurals:status_count/one = "%d match."
+plurals:status_count/other = "%d matches."
+
+# Interaction (SearchPane, ResultAdapter, QuickSearchPlugin)
+toolbar button: opens the pane; closes it if open
+pane: default location, width 0.4, height 0.5
+on shown: search again, focus box, select all, keyboard after 150 ms
+on hidden: cancel pending search, hide keyboard
+typing: clear button shown when text is not empty; search 200 ms after the last change
+clear button: empty the box, focus, show keyboard
+tap Go to row: jump to coordinate
+long-press Go to row: drop pin
+Drop pin button: drop pin
+tap result: hide keyboard, go to it (ATAK goTo)
+long-press result: hide keyboard, go to it and open its radial menu
+go-to failure: search again
+Enter/Search/Go/Done: search now if the text changed; then the coordinate if any, else the first result, else nothing
+map items: searched on the UI thread at once; imported files: on one background thread, stale results dropped
+
+# Screen (layouts)
+pane: vertical, padding 6dp
+  box: 18sp, hint search_hint, one line, no suggestions, IME action search, select all on focus
+  clear: 44x44dp image button, ic_menu_close_clear_cancel, transparent, invisible when empty
+  status: 13sp #B0B0B0, padding start/end 4dp bottom 4dp
+  list: divider #33FFFFFF 1dp, fast scroll
+row: min height 52dp, padding 4dp, centred vertically
+  icon 32x32dp, margin end 8dp (Go to row: ic_menu_mylocation)
+  title 16sp #FFFFFF one line ellipsized
+  detail 12sp #A0A0A0 one line ellipsized, hidden when empty (always shown on the Go to row)
+  distance 13sp #C8C8C8, margin start 6dp, empty when unknown, user's range units
+  Drop pin button 40dp high, 13sp, padding 10dp, only on the Go to row
+
+# MapItemSearcher.describeType (type, iconsetpath)
+a-f-G-U-C, null -> "a-f-G-U-C friendly "
+a-h-G, null -> "a-h-G hostile enemy "
+a-n-A, null -> "a-n-A neutral "
+a-u-S, null -> "a-u-S unknown "
+a-p-G, null -> "a-p-G "
+b-m-p-s-m, null -> "b-m-p-s-m spot "
+b-m-p-s-p-i, null -> "b-m-p-s-p-i "
+b-m-r, null -> "b-m-r route "
+u-d-f, null -> "u-d-f drawing shape "
+u-d-r, null -> "u-d-r drawing shape "
+u-d-c-c, null -> "u-d-c-c drawing shape "
+b-m-p-w, null -> "b-m-p-w waypoint "
+b-m-p-w-GOTO, null -> "b-m-p-w-GOTO waypoint "
+b-m-p-c, null -> "b-m-p-c checkpoint "
+b-m-p-c-ip, null -> "b-m-p-c-ip checkpoint "
+b-r-f-h-c, null -> "b-r-f-h-c casevac medevac "
+a-f-G-E-V-A, null -> "a-f-G-E-V-A friendly "
+null, null -> ""
+, null -> " "
+a-f-G, 34ae1613-9645-4222-a9d2-e5f243dea2865/Military/fire_station.png -> "a-f-G friendly fire station"
+a-u-G, 6d781afb-89a6-4c07-b2b9-a89748b6a38f/Google/firedept-truck.png -> "a-u-G unknown firedept truck"
+null, asset://icons/reference_point.png -> "reference point"
+null, noslash -> "noslash"
+null, .hidden -> ".hidden"
+null, dir/name.with.dots.png -> "name.with.dots"
+null,  -> ""
+null, dir/ -> ""
+
+# MapItemSearcher.nameOf / searchable
+"Title" callsign="null" visible=true addToObjList=true -> name="Title" searchable=true
+"  " callsign="CS" visible=true addToObjList=true -> name="CS" searchable=true
+"null" callsign="CS" visible=true addToObjList=true -> name="CS" searchable=true
+"" callsign=" " visible=true addToObjList=true -> name=null searchable=false
+"null" callsign="null" visible=true addToObjList=true -> name=null searchable=false
+"Hidden" callsign="null" visible=false addToObjList=true -> name="Hidden" searchable=false
+"Helper" callsign="null" visible=true addToObjList=false -> name="Helper" searchable=false
+"  Spaced  " callsign="null" visible=true addToObjList=true -> name="  Spaced  " searchable=true
+
+# MapItemSearcher group path and detail
+root -> ""
+User Objects -> "User Objects"
+nested -> "Cursor on Target › Friendly"
+unnamed -> "Cursor on Target"
+detail("", null) -> ""
+detail("", "  remarks  ") -> "remarks"
+detail("Group", null) -> "Group"
+detail("Group", " ") -> "Group"
+detail("Group › Sub", "Some remarks") -> "Group › Sub · Some remarks"
+
+# FeatureIndex attribute values, words and detail
+trimDouble(0.0) -> 0
+trimDouble(-0.0) -> 0
+trimDouble(1.0) -> 1
+trimDouble(1.5) -> 1.5
+trimDouble(-2.25) -> -2.25
+trimDouble(1.0E14) -> 100000000000000
+trimDouble(1.0E15) -> 1.0E15
+trimDouble(1.0E16) -> 1.0E16
+trimDouble(1.23456789E8) -> 123456789
+trimDouble(0.30000000000000004) -> 0.30000000000000004
+trimDouble(NaN) -> NaN
+trimDouble(Infinity) -> Infinity
+attributes -> {s=text, i=42, l=9000000000, d=2, arr=a b}
+geometryWords(POINT) -> point
+geometryWords(LINE) -> line
+geometryWords(POLYGON) -> area polygon
+geometryWords(COLLECTION) -> collection
+geometryWords(OTHER) -> null
+geometryWords(NONE) -> null
+iconWords(null) -> null
+iconWords(asset://icons/fire_hydrant.png) -> fire hydrant
+iconWords(http://maps.google.com/mapfiles/kml/shapes/heliport.png) -> heliport
+iconWords(file:///sdcard/atak/icon-red_dot.png?x=1) -> icon red dot
+iconWords(icon.with.dots.svg) -> icon.with.dots
+iconWords(noext) -> noext
+iconWords(/) -> 
+iconWords(a/.hidden) -> .hidden
+iconWords(root/sub/file-name_one.PNG?q=a/b) -> b
+detail("", 0 chars) -> ""
+detail("Folder", 0 chars) -> "Folder"
+detail("", 10 chars) -> "short text"
+detail("Folder › Sub", 10 chars) -> "Folder › Sub · short text"
+detail("F", 140 chars) -> "F · xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"
+detail("F", 141 chars) -> "F · yyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyy…"
+detail("", 300 chars) -> "zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz…"
+join -> "KML Files point fire hydrant"
+
+# Status line (SearchPane.statusText)
+empty box -> Search markers and imported files (KML/KMZ, shapefiles, GPX) by name, description, icon or group, or paste a coordinate (MGRS, UTM, lat/lon, map link).
+coordinate=false self=true pending=no count=0 -> No matches. Map items searched: 17. Imported features searched: 1234.
+coordinate=false self=true pending=no count=1 -> 1 match.  Distances from you.
+coordinate=false self=true pending=no count=2 -> 2 matches.  Distances from you.
+coordinate=false self=true pending=no count=199 -> 199 matches.  Distances from you.
+coordinate=false self=true pending=no count=200 -> 200 matches.  Distances from you.
+coordinate=false self=true pending=no count=201 -> Too many matches; showing the top 200.  Distances from you.
+coordinate=false self=true pending=no count=5000 -> Too many matches; showing the top 200.  Distances from you.
+coordinate=false self=true pending=indexing count=0 -> Reading imported files…
+coordinate=false self=true pending=indexing count=1 -> 1 match.  Distances from you.  Reading imported files…
+coordinate=false self=true pending=indexing count=2 -> 2 matches.  Distances from you.  Reading imported files…
+coordinate=false self=true pending=indexing count=199 -> 199 matches.  Distances from you.  Reading imported files…
+coordinate=false self=true pending=indexing count=200 -> 200 matches.  Distances from you.  Reading imported files…
+coordinate=false self=true pending=indexing count=201 -> Too many matches; showing the top 200.  Distances from you.  Reading imported files…
+coordinate=false self=true pending=indexing count=5000 -> Too many matches; showing the top 200.  Distances from you.  Reading imported files…
+coordinate=false self=true pending=searching count=0 -> Searching imported files…
+coordinate=false self=true pending=searching count=1 -> 1 match.  Distances from you.  Searching imported files…
+coordinate=false self=true pending=searching count=2 -> 2 matches.  Distances from you.  Searching imported files…
+coordinate=false self=true pending=searching count=199 -> 199 matches.  Distances from you.  Searching imported files…
+coordinate=false self=true pending=searching count=200 -> 200 matches.  Distances from you.  Searching imported files…
+coordinate=false self=true pending=searching count=201 -> Too many matches; showing the top 200.  Distances from you.  Searching imported files…
+coordinate=false self=true pending=searching count=5000 -> Too many matches; showing the top 200.  Distances from you.  Searching imported files…
+coordinate=false self=false pending=no count=0 -> No matches. Map items searched: 17. Imported features searched: 1234.
+coordinate=false self=false pending=no count=1 -> 1 match.  Distances from map center.
+coordinate=false self=false pending=no count=2 -> 2 matches.  Distances from map center.
+coordinate=false self=false pending=no count=199 -> 199 matches.  Distances from map center.
+coordinate=false self=false pending=no count=200 -> 200 matches.  Distances from map center.
+coordinate=false self=false pending=no count=201 -> Too many matches; showing the top 200.  Distances from map center.
+coordinate=false self=false pending=no count=5000 -> Too many matches; showing the top 200.  Distances from map center.
+coordinate=false self=false pending=indexing count=0 -> Reading imported files…
+coordinate=false self=false pending=indexing count=1 -> 1 match.  Distances from map center.  Reading imported files…
+coordinate=false self=false pending=indexing count=2 -> 2 matches.  Distances from map center.  Reading imported files…
+coordinate=false self=false pending=indexing count=199 -> 199 matches.  Distances from map center.  Reading imported files…
+coordinate=false self=false pending=indexing count=200 -> 200 matches.  Distances from map center.  Reading imported files…
+coordinate=false self=false pending=indexing count=201 -> Too many matches; showing the top 200.  Distances from map center.  Reading imported files…
+coordinate=false self=false pending=indexing count=5000 -> Too many matches; showing the top 200.  Distances from map center.  Reading imported files…
+coordinate=false self=false pending=searching count=0 -> Searching imported files…
+coordinate=false self=false pending=searching count=1 -> 1 match.  Distances from map center.  Searching imported files…
+coordinate=false self=false pending=searching count=2 -> 2 matches.  Distances from map center.  Searching imported files…
+coordinate=false self=false pending=searching count=199 -> 199 matches.  Distances from map center.  Searching imported files…
+coordinate=false self=false pending=searching count=200 -> 200 matches.  Distances from map center.  Searching imported files…
+coordinate=false self=false pending=searching count=201 -> Too many matches; showing the top 200.  Distances from map center.  Searching imported files…
+coordinate=false self=false pending=searching count=5000 -> Too many matches; showing the top 200.  Distances from map center.  Searching imported files…
+coordinate=true self=true pending=no count=0 -> Coordinate recognized.  Distances from you.
+coordinate=true self=true pending=no count=1 -> 1 match.  Distances from you.
+coordinate=true self=true pending=no count=2 -> 2 matches.  Distances from you.
+coordinate=true self=true pending=no count=199 -> 199 matches.  Distances from you.
+coordinate=true self=true pending=no count=200 -> 200 matches.  Distances from you.
+coordinate=true self=true pending=no count=201 -> Too many matches; showing the top 200.  Distances from you.
+coordinate=true self=true pending=no count=5000 -> Too many matches; showing the top 200.  Distances from you.
+coordinate=true self=true pending=indexing count=0 -> Coordinate recognized.  Distances from you.  Reading imported files…
+coordinate=true self=true pending=indexing count=1 -> 1 match.  Distances from you.  Reading imported files…
+coordinate=true self=true pending=indexing count=2 -> 2 matches.  Distances from you.  Reading imported files…
+coordinate=true self=true pending=indexing count=199 -> 199 matches.  Distances from you.  Reading imported files…
+coordinate=true self=true pending=indexing count=200 -> 200 matches.  Distances from you.  Reading imported files…
+coordinate=true self=true pending=indexing count=201 -> Too many matches; showing the top 200.  Distances from you.  Reading imported files…
+coordinate=true self=true pending=indexing count=5000 -> Too many matches; showing the top 200.  Distances from you.  Reading imported files…
+coordinate=true self=true pending=searching count=0 -> Coordinate recognized.  Distances from you.  Searching imported files…
+coordinate=true self=true pending=searching count=1 -> 1 match.  Distances from you.  Searching imported files…
+coordinate=true self=true pending=searching count=2 -> 2 matches.  Distances from you.  Searching imported files…
+coordinate=true self=true pending=searching count=199 -> 199 matches.  Distances from you.  Searching imported files…
+coordinate=true self=true pending=searching count=200 -> 200 matches.  Distances from you.  Searching imported files…
+coordinate=true self=true pending=searching count=201 -> Too many matches; showing the top 200.  Distances from you.  Searching imported files…
+coordinate=true self=true pending=searching count=5000 -> Too many matches; showing the top 200.  Distances from you.  Searching imported files…
+coordinate=true self=false pending=no count=0 -> Coordinate recognized.  Distances from map center.
+coordinate=true self=false pending=no count=1 -> 1 match.  Distances from map center.
+coordinate=true self=false pending=no count=2 -> 2 matches.  Distances from map center.
+coordinate=true self=false pending=no count=199 -> 199 matches.  Distances from map center.
+coordinate=true self=false pending=no count=200 -> 200 matches.  Distances from map center.
+coordinate=true self=false pending=no count=201 -> Too many matches; showing the top 200.  Distances from map center.
+coordinate=true self=false pending=no count=5000 -> Too many matches; showing the top 200.  Distances from map center.
+coordinate=true self=false pending=indexing count=0 -> Coordinate recognized.  Distances from map center.  Reading imported files…
+coordinate=true self=false pending=indexing count=1 -> 1 match.  Distances from map center.  Reading imported files…
+coordinate=true self=false pending=indexing count=2 -> 2 matches.  Distances from map center.  Reading imported files…
+coordinate=true self=false pending=indexing count=199 -> 199 matches.  Distances from map center.  Reading imported files…
+coordinate=true self=false pending=indexing count=200 -> 200 matches.  Distances from map center.  Reading imported files…
+coordinate=true self=false pending=indexing count=201 -> Too many matches; showing the top 200.  Distances from map center.  Reading imported files…
+coordinate=true self=false pending=indexing count=5000 -> Too many matches; showing the top 200.  Distances from map center.  Reading imported files…
+coordinate=true self=false pending=searching count=0 -> Coordinate recognized.  Distances from map center.  Searching imported files…
+coordinate=true self=false pending=searching count=1 -> 1 match.  Distances from map center.  Searching imported files…
+coordinate=true self=false pending=searching count=2 -> 2 matches.  Distances from map center.  Searching imported files…
+coordinate=true self=false pending=searching count=199 -> 199 matches.  Distances from map center.  Searching imported files…
+coordinate=true self=false pending=searching count=200 -> 200 matches.  Distances from map center.  Searching imported files…
+coordinate=true self=false pending=searching count=201 -> Too many matches; showing the top 200.  Distances from map center.  Searching imported files…
+coordinate=true self=false pending=searching count=5000 -> Too many matches; showing the top 200.  Distances from map center.  Searching imported files…
+
+# Go to row, jump and pin for each coordinate recognized
+"17SNV1234567890"
+  title: Go to {point 35.8551383,-80.8632772}
+  detail: Read as MGRS · 35.85514, -80.86328
+  distance from 38.0406,-84.5037: 404555.13 m
+  jump at 0.5 m/px: pan to 35.8551383,-80.8632772
+  jump at 3.0 m/px: pan to 35.8551383,-80.8632772
+  jump at 3.01 m/px: fit sw 35.8515411,-80.8677156 ne 35.8587356,-80.8588389 (else pan to 35.8551383,-80.8632772)
+  jump at 250.0 m/px: fit sw 35.8515411,-80.8677156 ne 35.8587356,-80.8588389 (else pan to 35.8551383,-80.8632772)
+  pin: jump, then place type=b-m-p-s-m color=FFFFFF00 at 35.8551383,-80.8632772 remarks="Dropped by QuickSearch from: 17SNV1234567890" showDetails=false, then search again
+"17S 512345 3895000"
+  title: Go to {point 35.1979162,-80.8643875}
+  detail: Read as UTM · 35.19792, -80.86439
+  distance from 38.0406,-84.5037: 453142.388 m
+  jump at 0.5 m/px: pan to 35.1979162,-80.8643875
+  jump at 3.0 m/px: pan to 35.1979162,-80.8643875
+  jump at 3.01 m/px: fit sw 35.1943189,-80.8687896 ne 35.2015135,-80.8599853 (else pan to 35.1979162,-80.8643875)
+  jump at 250.0 m/px: fit sw 35.1943189,-80.8687896 ne 35.2015135,-80.8599853 (else pan to 35.1979162,-80.8643875)
+  pin: jump, then place type=b-m-p-s-m color=FFFFFF00 at 35.1979162,-80.8643875 remarks="Dropped by QuickSearch from: 17S 512345 3895000" showDetails=false, then search again
+"35.2271, -80.8431"
+  title: Go to {point 35.2271,-80.8431}
+  detail: Read as decimal degrees · 35.22710, -80.84310
+  distance from 38.0406,-84.5037: 452210.776 m
+  jump at 0.5 m/px: pan to 35.2271,-80.8431
+  jump at 3.0 m/px: pan to 35.2271,-80.8431
+  jump at 3.01 m/px: fit sw 35.2235027,-80.8475037 ne 35.2306973,-80.8386963 (else pan to 35.2271,-80.8431)
+  jump at 250.0 m/px: fit sw 35.2235027,-80.8475037 ne 35.2306973,-80.8386963 (else pan to 35.2271,-80.8431)
+  pin: jump, then place type=b-m-p-s-m color=FFFFFF00 at 35.2271,-80.8431 remarks="Dropped by QuickSearch from: 35.2271, -80.8431" showDetails=false, then search again
+"N35 13.627 W080 50.587"
+  title: Go to {point 35.2271167,-80.8431167}
+  detail: Read as degrees, minutes · 35.22712, -80.84312
+  distance from 38.0406,-84.5037: 452208.396 m
+  jump at 0.5 m/px: pan to 35.2271167,-80.8431167
+  jump at 3.0 m/px: pan to 35.2271167,-80.8431167
+  jump at 3.01 m/px: fit sw 35.2235194,-80.8475204 ne 35.2307139,-80.8387129 (else pan to 35.2271167,-80.8431167)
+  jump at 250.0 m/px: fit sw 35.2235194,-80.8475204 ne 35.2307139,-80.8387129 (else pan to 35.2271167,-80.8431167)
+  pin: jump, then place type=b-m-p-s-m color=FFFFFF00 at 35.2271167,-80.8431167 remarks="Dropped by QuickSearch from: N35 13.627 W080 50.587" showDetails=false, then search again
+"35°13'37.6\"N 80°50'35.2\"W"
+  title: Go to {point 35.2271111,-80.8431111}
+  detail: Read as degrees, minutes, seconds · 35.22711, -80.84311
+  distance from 38.0406,-84.5037: 452209.189 m
+  jump at 0.5 m/px: pan to 35.2271111,-80.8431111
+  jump at 3.0 m/px: pan to 35.2271111,-80.8431111
+  jump at 3.01 m/px: fit sw 35.2235138,-80.8475148 ne 35.2307084,-80.8387074 (else pan to 35.2271111,-80.8431111)
+  jump at 250.0 m/px: fit sw 35.2235138,-80.8475148 ne 35.2307084,-80.8387074 (else pan to 35.2271111,-80.8431111)
+  pin: jump, then place type=b-m-p-s-m color=FFFFFF00 at 35.2271111,-80.8431111 remarks="Dropped by QuickSearch from: 35°13'37.6"N 80°50'35.2"W" showDetails=false, then search again
+"https://maps.google.com/?q=-33.8688,151.2093"
+  title: Go to {point -33.8688,151.2093}
+  detail: Read as map link · -33.86880, 151.20930
+  distance from 38.0406,-84.5037: 15053781.631 m
+  jump at 0.5 m/px: pan to -33.8688,151.2093
+  jump at 3.0 m/px: pan to -33.8688,151.2093
+  jump at 3.01 m/px: fit sw -33.8723973,151.2049676 ne -33.8652027,151.2136324 (else pan to -33.8688,151.2093)
+  jump at 250.0 m/px: fit sw -33.8723973,151.2049676 ne -33.8652027,151.2136324 (else pan to -33.8688,151.2093)
+  pin: jump, then place type=b-m-p-s-m color=FFFFFF00 at -33.8688,151.2093 remarks="Dropped by QuickSearch from: https://maps.google.com/?q=-33.8688,151.2093" showDetails=false, then search again
+"0,0"
+  title: Go to {point 0,0}
+  detail: Read as decimal degrees · 0.00000, 0.00000
+  distance from 38.0406,-84.5037: 9526503.035 m
+  jump at 0.5 m/px: pan to 0,0
+  jump at 3.0 m/px: pan to 0,0
+  jump at 3.01 m/px: fit sw -0.0035973,-0.0035973 ne 0.0035973,0.0035973 (else pan to 0,0)
+  jump at 250.0 m/px: fit sw -0.0035973,-0.0035973 ne 0.0035973,0.0035973 (else pan to 0,0)
+  pin: jump, then place type=b-m-p-s-m color=FFFFFF00 at 0,0 remarks="Dropped by QuickSearch from: 0,0" showDetails=false, then search again
+"89.9999, 179.9999"
+  title: Go to {point 89.9999,179.9999}
+  detail: Read as decimal degrees · 89.99990, 179.99990
+  distance from 38.0406,-84.5037: 5777630.717 m
+  jump at 0.5 m/px: pan to 89.9999,179.9999
+  jump at 3.0 m/px: pan to 89.9999,179.9999
+  jump at 3.01 m/px: fit sw 89.9963027,-1521.0905508 ne 90,1881.0903508 (else pan to 89.9999,179.9999)
+  jump at 250.0 m/px: fit sw 89.9963027,-1521.0905508 ne 90,1881.0903508 (else pan to 89.9999,179.9999)
+  pin: jump, then place type=b-m-p-s-m color=FFFFFF00 at 89.9999,179.9999 remarks="Dropped by QuickSearch from: 89.9999, 179.9999" showDetails=false, then search again

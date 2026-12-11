@@ -1,0 +1,461 @@
+# Feature index (FeatureIndex.build)
+101 "Drop Point 4" point=true env=39.58,-105.66..39.58,-105.66 icon=http://maps.google.com/mapfiles/kml/paddle/red-circle.png FFFF0000
+  detail="QuickSearch-Test.kmz · Hydrant flow 1500 gpm"
+  NAME="Drop Point 4"
+  REMARKS="Hydrant flow 1500 gpm"
+  TYPE="KML Files KML point red circle"
+  GROUP="QuickSearch-Test.kmz"
+102 "Helispot H-1" point=true env=39.6,-105.7..39.6,-105.7 icon=asset://icons/kml.png FFFFFFFF
+  detail="QuickSearch-Test.kmz › Division Bravo · helitack Open 2"
+  NAME="Helispot H-1"
+  REMARKS="helitack Open 2"
+  TYPE="KML Files KML point kml"
+  GROUP="QuickSearch-Test.kmz › Division Bravo"
+103 "Staging" point=true env=39.62,-105.68..39.62,-105.68 icon=asset://icons/kml.png FFFFFFFF
+  detail="QuickSearch-Test.kmz › Division Bravo · 12"
+  NAME="Staging"
+  REMARKS="12"
+  TYPE="KML Files KML point kml"
+  GROUP="QuickSearch-Test.kmz › Division Bravo"
+104 "Fire Perimeter" point=false env=39.5,-105.8..39.65,-105.6 icon=asset://icons/kml.png FFFFFFFF
+  detail="QuickSearch-Test.kmz · Acres: 1,240. Containment 30%"
+  NAME="Fire Perimeter"
+  REMARKS="Acres: 1,240. Containment 30%"
+  TYPE="KML Files KML area polygon kml"
+  GROUP="QuickSearch-Test.kmz"
+105 "Named By Attribute" point=true env=39.5,-105.5..39.5,-105.5 icon=asset://icons/kml.png FFFFFFFF
+  detail="QuickSearch-Test.kmz"
+  NAME="Named By Attribute"
+  REMARKS=""
+  TYPE="KML Files KML point kml"
+  GROUP="QuickSearch-Test.kmz"
+108 "Dozer Line" point=false env=39.55,-105.75..39.57,-105.72 icon=asset://icons/kml.png FFFFFFFF
+  detail="fire line"
+  NAME="Dozer Line"
+  REMARKS="fire line"
+  TYPE="KML Files KML line kml"
+  GROUP=""
+109 "Mixed Bag" point=false env=39,-106..40,-105 icon=asset://icons/kml.png FFFFFFFF
+  detail="QuickSearch-Test.kmz › Division Bravo"
+  NAME="Mixed Bag"
+  REMARKS=""
+  TYPE="KML Files KML collection kml"
+  GROUP="QuickSearch-Test.kmz › Division Bravo"
+112 "Test Point 1" point=true env=39.601,-105.802..39.601,-105.802 icon=asset://icons/kml.png FFFFFFFF
+  detail="QuickSearch-Test.kmz"
+  NAME="Test Point 1"
+  REMARKS=""
+  TYPE="KML Files KML point kml"
+  GROUP="QuickSearch-Test.kmz"
+201 "H-0042" point=true env=39.59,-105.79..39.59,-105.79 icon=asset://icons/shapefile.png FFFFFFFF
+  detail="hydrants.shp · In service 1250"
+  NAME="H-0042"
+  REMARKS="In service 1250"
+  TYPE="Shapefiles SHP point shapefile"
+  GROUP="hydrants.shp"
+202 "H-0043" point=true env=39.592,-105.791..39.592,-105.791 icon=asset://icons/shapefile.png FFFFFFFF
+  detail="hydrants.shp · Out of service"
+  NAME="H-0043"
+  REMARKS="Out of service"
+  TYPE="Shapefiles SHP point shapefile"
+  GROUP="hydrants.shp"
+203 "Morning Track" point=false env=39.6,-105.85..39.62,-105.8 icon=null FFFFFFFF
+  detail="track.gpx"
+  NAME="Morning Track"
+  REMARKS=""
+  TYPE="GPX Files GPX line"
+  GROUP="track.gpx"
+
+## "" (origin: self)
+origin 39.62,-105.81 (you)
+status: Search markers and imported files (KML/KMZ, shapefiles, GPX) by name, description, icon or group, or paste a coordinate (MGRS, UTM, lat/lon, map link).
+enter: nothing
+
+## "test" (origin: self)
+origin 39.62,-105.81 (you)
+first status: 3 matches.  Distances from you.  Reading imported files…
+first rows: 3
+status: 10 matches.  Distances from you.
+  [item] "Test Point 1" | "User Objects" | 700 | 2221.077 m | item:b-m-p-s-m null
+  [file] "Test Point 1" | "QuickSearch-Test.kmz" | 700 | 2221.077 m | feature:asset://icons/kml.png FFFFFFFF
+  [item] "test point 3" | "User Objects" | 700 | 2221.077 m | item:b-m-p-s-m null
+  [item] "Test Point 2" | "User Objects · near the gate" | 700 | 2391.058 m | item:b-m-p-s-m null
+  [file] "Helispot H-1" | "QuickSearch-Test.kmz › Division Bravo · helitack Open 2" | 70 | 9682.009 m | feature:asset://icons/kml.png FFFFFFFF
+  [file] "Fire Perimeter" | "QuickSearch-Test.kmz · Acres: 1,240. Containment 30%" | 70 | 10670.773 m | feature:asset://icons/kml.png FFFFFFFF
+  [file] "Staging" | "QuickSearch-Test.kmz › Division Bravo · 12" | 70 | 11134.829 m | feature:asset://icons/kml.png FFFFFFFF
+  [file] "Drop Point 4" | "QuickSearch-Test.kmz · Hydrant flow 1500 gpm" | 70 | 13599.497 m | feature:http://maps.google.com/mapfiles/kml/paddle/red-circle.png FFFF0000
+  [file] "Mixed Bag" | "QuickSearch-Test.kmz › Division Bravo" | 70 | 29737.033 m | feature:asset://icons/kml.png FFFFFFFF
+  [file] "Named By Attribute" | "QuickSearch-Test.kmz" | 70 | 29737.033 m | feature:asset://icons/kml.png FFFFFFFF
+enter: go to "Test Point 1"
+
+## "test point 1" (origin: self)
+origin 39.62,-105.81 (you)
+first status: 1 match.  Distances from you.  Reading imported files…
+first rows: 1
+status: 5 matches.  Distances from you.
+  [item] "Test Point 1" | "User Objects" | 2100 | 2221.077 m | item:b-m-p-s-m null
+  [file] "Test Point 1" | "QuickSearch-Test.kmz" | 2100 | 2221.077 m | feature:asset://icons/kml.png FFFFFFFF
+  [file] "Drop Point 4" | "QuickSearch-Test.kmz · Hydrant flow 1500 gpm" | 540 | 13599.497 m | feature:http://maps.google.com/mapfiles/kml/paddle/red-circle.png FFFF0000
+  [file] "Helispot H-1" | "QuickSearch-Test.kmz › Division Bravo · helitack Open 2" | 490 | 9682.009 m | feature:asset://icons/kml.png FFFFFFFF
+  [file] "Staging" | "QuickSearch-Test.kmz › Division Bravo · 12" | 300 | 11134.829 m | feature:asset://icons/kml.png FFFFFFFF
+enter: go to "Test Point 1"
+
+## "tset" (origin: self)
+origin 39.62,-105.81 (you)
+first status: 3 matches.  Distances from you.  Reading imported files…
+first rows: 3
+status: 4 matches.  Distances from you.
+  [item] "Test Point 1" | "User Objects" | 100 | 2221.077 m | item:b-m-p-s-m null
+  [file] "Test Point 1" | "QuickSearch-Test.kmz" | 100 | 2221.077 m | feature:asset://icons/kml.png FFFFFFFF
+  [item] "test point 3" | "User Objects" | 100 | 2221.077 m | item:b-m-p-s-m null
+  [item] "Test Point 2" | "User Objects · near the gate" | 100 | 2391.058 m | item:b-m-p-s-m null
+enter: go to "Test Point 1"
+
+## "hydrant" (origin: self)
+origin 39.62,-105.81 (you)
+first status: Reading imported files…
+first rows: 0
+status: 3 matches.  Distances from you.
+  [file] "Drop Point 4" | "QuickSearch-Test.kmz · Hydrant flow 1500 gpm" | 160 | 13599.497 m | feature:http://maps.google.com/mapfiles/kml/paddle/red-circle.png FFFF0000
+  [file] "H-0043" | "hydrants.shp · Out of service" | 80 | 3513.281 m | feature:asset://icons/shapefile.png FFFFFFFF
+  [file] "H-0042" | "hydrants.shp · In service 1250" | 80 | 3750.163 m | feature:asset://icons/shapefile.png FFFFFFFF
+enter: go to "Drop Point 4"
+
+## "h 0042" (origin: self)
+origin 39.62,-105.81 (you)
+first status: Reading imported files…
+first rows: 0
+status: 2 matches.  Distances from you.
+  [file] "H-0042" | "hydrants.shp · In service 1250" | 1750 | 3750.163 m | feature:asset://icons/shapefile.png FFFFFFFF
+  [file] "H-0043" | "hydrants.shp · Out of service" | 500 | 3513.281 m | feature:asset://icons/shapefile.png FFFFFFFF
+enter: go to "H-0042"
+
+## "in service" (origin: self)
+origin 39.62,-105.81 (you)
+first status: Reading imported files…
+first rows: 0
+status: 2 matches.  Distances from you.
+  [file] "H-0042" | "hydrants.shp · In service 1250" | 300 | 3750.163 m | feature:asset://icons/shapefile.png FFFFFFFF
+  [file] "H-0043" | "hydrants.shp · Out of service" | 180 | 3513.281 m | feature:asset://icons/shapefile.png FFFFFFFF
+enter: go to "H-0042"
+
+## "division bravo" (origin: self)
+origin 39.62,-105.81 (you)
+first status: Reading imported files…
+first rows: 0
+status: 3 matches.  Distances from you.
+  [file] "Helispot H-1" | "QuickSearch-Test.kmz › Division Bravo · helitack Open 2" | 140 | 9682.009 m | feature:asset://icons/kml.png FFFFFFFF
+  [file] "Staging" | "QuickSearch-Test.kmz › Division Bravo · 12" | 140 | 11134.829 m | feature:asset://icons/kml.png FFFFFFFF
+  [file] "Mixed Bag" | "QuickSearch-Test.kmz › Division Bravo" | 140 | 29737.033 m | feature:asset://icons/kml.png FFFFFFFF
+enter: go to "Helispot H-1"
+
+## "kml" (origin: self)
+origin 39.62,-105.81 (you)
+first status: Reading imported files…
+first rows: 0
+status: 8 matches.  Distances from you.
+  [file] "Test Point 1" | "QuickSearch-Test.kmz" | 80 | 2221.077 m | feature:asset://icons/kml.png FFFFFFFF
+  [file] "Dozer Line" | "fire line" | 80 | 9263.607 m | feature:asset://icons/kml.png FFFFFFFF
+  [file] "Helispot H-1" | "QuickSearch-Test.kmz › Division Bravo · helitack Open 2" | 80 | 9682.009 m | feature:asset://icons/kml.png FFFFFFFF
+  [file] "Fire Perimeter" | "QuickSearch-Test.kmz · Acres: 1,240. Containment 30%" | 80 | 10670.773 m | feature:asset://icons/kml.png FFFFFFFF
+  [file] "Staging" | "QuickSearch-Test.kmz › Division Bravo · 12" | 80 | 11134.829 m | feature:asset://icons/kml.png FFFFFFFF
+  [file] "Drop Point 4" | "QuickSearch-Test.kmz · Hydrant flow 1500 gpm" | 80 | 13599.497 m | feature:http://maps.google.com/mapfiles/kml/paddle/red-circle.png FFFF0000
+  [file] "Mixed Bag" | "QuickSearch-Test.kmz › Division Bravo" | 80 | 29737.033 m | feature:asset://icons/kml.png FFFFFFFF
+  [file] "Named By Attribute" | "QuickSearch-Test.kmz" | 80 | 29737.033 m | feature:asset://icons/kml.png FFFFFFFF
+enter: go to "Test Point 1"
+
+## "shapefiles" (origin: self)
+origin 39.62,-105.81 (you)
+first status: Reading imported files…
+first rows: 0
+status: 2 matches.  Distances from you.
+  [file] "H-0043" | "hydrants.shp · Out of service" | 80 | 3513.281 m | feature:asset://icons/shapefile.png FFFFFFFF
+  [file] "H-0042" | "hydrants.shp · In service 1250" | 80 | 3750.163 m | feature:asset://icons/shapefile.png FFFFFFFF
+enter: go to "H-0043"
+
+## "point" (origin: self)
+origin 39.62,-105.81 (you)
+first status: 5 matches.  Distances from you.  Reading imported files…
+first rows: 5
+status: 12 matches.  Distances from you.
+  [item] "Test Point 1" | "User Objects" | 350 | 2221.077 m | item:b-m-p-s-m null
+  [file] "Test Point 1" | "QuickSearch-Test.kmz" | 350 | 2221.077 m | feature:asset://icons/kml.png FFFFFFFF
+  [item] "test point 3" | "User Objects" | 350 | 2221.077 m | item:b-m-p-s-m null
+  [item] "Test Point 2" | "User Objects · near the gate" | 350 | 2391.058 m | item:b-m-p-s-m null
+  [item] "Drop Point 9" | "User Objects" | 350 | 7572.372 m | item:b-m-p-s-m null
+  [file] "Drop Point 4" | "QuickSearch-Test.kmz · Hydrant flow 1500 gpm" | 350 | 13599.497 m | feature:http://maps.google.com/mapfiles/kml/paddle/red-circle.png FFFF0000
+  [item] "Checkpoint 7" | "Route Blue" | 200 | 4282.627 m | item:b-m-p-c null
+  [file] "H-0043" | "hydrants.shp · Out of service" | 70 | 3513.281 m | feature:asset://icons/shapefile.png FFFFFFFF
+  [file] "H-0042" | "hydrants.shp · In service 1250" | 70 | 3750.163 m | feature:asset://icons/shapefile.png FFFFFFFF
+  [file] "Helispot H-1" | "QuickSearch-Test.kmz › Division Bravo · helitack Open 2" | 70 | 9682.009 m | feature:asset://icons/kml.png FFFFFFFF
+  [file] "Staging" | "QuickSearch-Test.kmz › Division Bravo · 12" | 70 | 11134.829 m | feature:asset://icons/kml.png FFFFFFFF
+  [file] "Named By Attribute" | "QuickSearch-Test.kmz" | 70 | 29737.033 m | feature:asset://icons/kml.png FFFFFFFF
+enter: go to "Test Point 1"
+
+## "line" (origin: self)
+origin 39.62,-105.81 (you)
+first status: 1 match.  Distances from you.  Reading imported files…
+first rows: 1
+status: 3 matches.  Distances from you.
+  [item] "Fire Line 2" | "User Objects · dozer line, hot spots" | 350 | 5614.972 m | item:u-d-f null
+  [file] "Dozer Line" | "fire line" | 350 | 9263.607 m | feature:asset://icons/kml.png FFFFFFFF
+  [file] "Morning Track" | "track.gpx" | 70 | 1699.221 m | feature:null FFFFFFFF
+enter: go to "Fire Line 2"
+
+## "polygon" (origin: self)
+origin 39.62,-105.81 (you)
+first status: Reading imported files…
+first rows: 0
+status: 1 match.  Distances from you.
+  [file] "Fire Perimeter" | "QuickSearch-Test.kmz · Acres: 1,240. Containment 30%" | 70 | 10670.773 m | feature:asset://icons/kml.png FFFFFFFF
+enter: go to "Fire Perimeter"
+
+## "fire" (origin: self)
+origin 39.62,-105.81 (you)
+first status: 2 matches.  Distances from you.  Reading imported files…
+first rows: 2
+status: 4 matches.  Distances from you.
+  [item] "Fire Line 2" | "User Objects · dozer line, hot spots" | 700 | 5614.972 m | item:u-d-f null
+  [file] "Fire Perimeter" | "QuickSearch-Test.kmz · Acres: 1,240. Containment 30%" | 700 | 10670.773 m | feature:asset://icons/kml.png FFFFFFFF
+  [file] "Dozer Line" | "fire line" | 160 | 9263.607 m | feature:asset://icons/kml.png FFFFFFFF
+  [item] "Bravo-2" | "Cursor on Target › Friendly" | 70 | 3398.022 m | item:a-f-G-U-C ab12/Military/fire_engine.png
+enter: go to "Fire Line 2"
+
+## "friendly" (origin: self)
+origin 39.62,-105.81 (you)
+first status: 2 matches.  Distances from you.  Reading imported files…
+first rows: 2
+status: 2 matches.  Distances from you.
+  [item] "ALPHA-1" | "Cursor on Target › Friendly · team lead" | 70 | 2042.193 m | item:a-f-G-U-C null
+  [item] "Bravo-2" | "Cursor on Target › Friendly" | 70 | 3398.022 m | item:a-f-G-U-C ab12/Military/fire_engine.png
+enter: go to "ALPHA-1"
+
+## "hostile" (origin: self)
+origin 39.62,-105.81 (you)
+first status: 1 match.  Distances from you.  Reading imported files…
+first rows: 1
+status: 1 match.  Distances from you.
+  [item] "Hostile OP" | "Cursor on Target › Hostile · observed 0600" | 700 | 11768.074 m | item:a-h-G null
+enter: go to "Hostile OP"
+
+## "spot" (origin: self)
+origin 39.62,-105.81 (you)
+first status: 7 matches.  Distances from you.  Reading imported files…
+first rows: 7
+status: 8 matches.  Distances from you.
+  [file] "Helispot H-1" | "QuickSearch-Test.kmz › Division Bravo · helitack Open 2" | 200 | 9682.009 m | feature:asset://icons/kml.png FFFFFFFF
+  [item] "Fire Line 2" | "User Objects · dozer line, hot spots" | 120 | 5614.972 m | item:u-d-f null
+  [item] "Test Point 1" | "User Objects" | 70 | 2221.077 m | item:b-m-p-s-m null
+  [item] "test point 3" | "User Objects" | 70 | 2221.077 m | item:b-m-p-s-m null
+  [item] "Test Point 2" | "User Objects · near the gate" | 70 | 2391.058 m | item:b-m-p-s-m null
+  [item] "Drop Point 9" | "User Objects" | 70 | 7572.372 m | item:b-m-p-s-m null
+  [item] "Root Level Marker" | "" | 70 | 11354618.892 m | item:b-m-p-s-m null
+  [item] "Unplaced Note" | "User Objects · no position" | 70 | - | item:b-m-p-s-m null
+enter: go to "Helispot H-1"
+
+## "cursor on target" (origin: self)
+origin 39.62,-105.81 (you)
+first status: 4 matches.  Distances from you.  Reading imported files…
+first rows: 4
+status: 4 matches.  Distances from you.
+  [item] "Medevac LZ" | "Cursor on Target · casevac" | 220 | 1403.63 m | item:b-r-f-h-c null
+  [item] "ALPHA-1" | "Cursor on Target › Friendly · team lead" | 220 | 2042.193 m | item:a-f-G-U-C null
+  [item] "Bravo-2" | "Cursor on Target › Friendly" | 220 | 3398.022 m | item:a-f-G-U-C ab12/Military/fire_engine.png
+  [item] "Hostile OP" | "Cursor on Target › Hostile · observed 0600" | 220 | 11768.074 m | item:a-h-G null
+enter: go to "Medevac LZ"
+
+## "1500" (origin: self)
+origin 39.62,-105.81 (you)
+first status: Reading imported files…
+first rows: 0
+status: 1 match.  Distances from you.
+  [file] "Drop Point 4" | "QuickSearch-Test.kmz · Hydrant flow 1500 gpm" | 140 | 13599.497 m | feature:http://maps.google.com/mapfiles/kml/paddle/red-circle.png FFFF0000
+enter: go to "Drop Point 4"
+
+## "named" (origin: self)
+origin 39.62,-105.81 (you)
+first status: Reading imported files…
+first rows: 0
+status: 1 match.  Distances from you.
+  [file] "Named By Attribute" | "QuickSearch-Test.kmz" | 700 | 29737.033 m | feature:asset://icons/kml.png FFFFFFFF
+enter: go to "Named By Attribute"
+
+## "red circle" (origin: self)
+origin 39.62,-105.81 (you)
+first status: Reading imported files…
+first rows: 0
+status: 1 match.  Distances from you.
+  [file] "Drop Point 4" | "QuickSearch-Test.kmz · Hydrant flow 1500 gpm" | 140 | 13599.497 m | feature:http://maps.google.com/mapfiles/kml/paddle/red-circle.png FFFF0000
+enter: go to "Drop Point 4"
+
+## "drop point" (origin: self)
+origin 39.62,-105.81 (you)
+first status: 1 match.  Distances from you.  Reading imported files…
+first rows: 1
+status: 2 matches.  Distances from you.
+  [item] "Drop Point 9" | "User Objects" | 1050 | 7572.372 m | item:b-m-p-s-m null
+  [file] "Drop Point 4" | "QuickSearch-Test.kmz · Hydrant flow 1500 gpm" | 1050 | 13599.497 m | feature:http://maps.google.com/mapfiles/kml/paddle/red-circle.png FFFF0000
+enter: go to "Drop Point 9"
+
+## "35.2271, -80.8431" (origin: self)
+origin 39.62,-105.81 (you)
+first status: Coordinate recognized.  Distances from you.  Reading imported files…
+first rows: 1
+status: Coordinate recognized.  Distances from you.
+  [go to] Go to {point 35.2271,-80.8431} | Read as decimal degrees · 35.22710, -80.84310 | 2250400.737 m
+enter: go to coordinate
+
+## "17SNV1234567890" (origin: self)
+origin 39.62,-105.81 (you)
+first status: Coordinate recognized.  Distances from you.  Reading imported files…
+first rows: 1
+status: Coordinate recognized.  Distances from you.
+  [go to] Go to {point 35.8551383,-80.8632772} | Read as MGRS · 35.85514, -80.86328 | 2225756.408 m
+enter: go to coordinate
+
+## "39.6 -105.8" (origin: self)
+origin 39.62,-105.81 (you)
+first status: Coordinate recognized.  Distances from you.  Reading imported files…
+first rows: 1
+status: Coordinate recognized.  Distances from you.
+  [go to] Go to {point 39.6,-105.8} | Read as decimal degrees · 39.60000, -105.80000 | 2383.188 m
+enter: go to coordinate
+
+## "zebra" (origin: self)
+origin 39.62,-105.81 (you)
+first status: Reading imported files…
+first rows: 0
+status: No matches. Map items searched: 14. Imported features searched: 11.
+enter: nothing
+
+## "  Test  " (origin: self)
+origin 39.62,-105.81 (you)
+first status: 3 matches.  Distances from you.  Reading imported files…
+first rows: 3
+status: 10 matches.  Distances from you.
+  [item] "Test Point 1" | "User Objects" | 700 | 2221.077 m | item:b-m-p-s-m null
+  [file] "Test Point 1" | "QuickSearch-Test.kmz" | 700 | 2221.077 m | feature:asset://icons/kml.png FFFFFFFF
+  [item] "test point 3" | "User Objects" | 700 | 2221.077 m | item:b-m-p-s-m null
+  [item] "Test Point 2" | "User Objects · near the gate" | 700 | 2391.058 m | item:b-m-p-s-m null
+  [file] "Helispot H-1" | "QuickSearch-Test.kmz › Division Bravo · helitack Open 2" | 70 | 9682.009 m | feature:asset://icons/kml.png FFFFFFFF
+  [file] "Fire Perimeter" | "QuickSearch-Test.kmz · Acres: 1,240. Containment 30%" | 70 | 10670.773 m | feature:asset://icons/kml.png FFFFFFFF
+  [file] "Staging" | "QuickSearch-Test.kmz › Division Bravo · 12" | 70 | 11134.829 m | feature:asset://icons/kml.png FFFFFFFF
+  [file] "Drop Point 4" | "QuickSearch-Test.kmz · Hydrant flow 1500 gpm" | 70 | 13599.497 m | feature:http://maps.google.com/mapfiles/kml/paddle/red-circle.png FFFF0000
+  [file] "Mixed Bag" | "QuickSearch-Test.kmz › Division Bravo" | 70 | 29737.033 m | feature:asset://icons/kml.png FFFFFFFF
+  [file] "Named By Attribute" | "QuickSearch-Test.kmz" | 70 | 29737.033 m | feature:asset://icons/kml.png FFFFFFFF
+enter: go to "Test Point 1"
+
+## "test" (origin: self at 0,0)
+origin 39.5,-105.6 (map center)
+first status: 3 matches.  Distances from map center.  Reading imported files…
+first rows: 3
+status: 10 matches.  Distances from map center.
+  [item] "Test Point 2" | "User Objects · near the gate" | 700 | 20041.845 m | item:b-m-p-s-m null
+  [item] "Test Point 1" | "User Objects" | 700 | 20641.757 m | item:b-m-p-s-m null
+  [file] "Test Point 1" | "QuickSearch-Test.kmz" | 700 | 20641.757 m | feature:asset://icons/kml.png FFFFFFFF
+  [item] "test point 3" | "User Objects" | 700 | 20641.757 m | item:b-m-p-s-m null
+  [file] "Mixed Bag" | "QuickSearch-Test.kmz › Division Bravo" | 70 | 8580.085 m | feature:asset://icons/kml.png FFFFFFFF
+  [file] "Named By Attribute" | "QuickSearch-Test.kmz" | 70 | 8580.085 m | feature:asset://icons/kml.png FFFFFFFF
+  [file] "Drop Point 4" | "QuickSearch-Test.kmz · Hydrant flow 1500 gpm" | 70 | 10276.367 m | feature:http://maps.google.com/mapfiles/kml/paddle/red-circle.png FFFF0000
+  [file] "Fire Perimeter" | "QuickSearch-Test.kmz · Acres: 1,240. Containment 30%" | 70 | 11961.933 m | feature:asset://icons/kml.png FFFFFFFF
+  [file] "Helispot H-1" | "QuickSearch-Test.kmz › Division Bravo · helitack Open 2" | 70 | 14041.201 m | feature:asset://icons/kml.png FFFFFFFF
+  [file] "Staging" | "QuickSearch-Test.kmz › Division Bravo · 12" | 70 | 15002.686 m | feature:asset://icons/kml.png FFFFFFFF
+enter: go to "Test Point 2"
+
+## "35.2271, -80.8431" (origin: self at 0,0)
+origin 39.5,-105.6 (map center)
+first status: Coordinate recognized.  Distances from map center.  Reading imported files…
+first rows: 1
+status: Coordinate recognized.  Distances from map center.
+  [go to] Go to {point 35.2271,-80.8431} | Read as decimal degrees · 35.22710, -80.84310 | 2231396.202 m
+enter: go to coordinate
+
+## "test" (origin: no self)
+origin 39.5,-105.6 (map center)
+first status: 3 matches.  Distances from map center.  Reading imported files…
+first rows: 3
+status: 10 matches.  Distances from map center.
+  [item] "Test Point 2" | "User Objects · near the gate" | 700 | 20041.845 m | item:b-m-p-s-m null
+  [item] "Test Point 1" | "User Objects" | 700 | 20641.757 m | item:b-m-p-s-m null
+  [file] "Test Point 1" | "QuickSearch-Test.kmz" | 700 | 20641.757 m | feature:asset://icons/kml.png FFFFFFFF
+  [item] "test point 3" | "User Objects" | 700 | 20641.757 m | item:b-m-p-s-m null
+  [file] "Mixed Bag" | "QuickSearch-Test.kmz › Division Bravo" | 70 | 8580.085 m | feature:asset://icons/kml.png FFFFFFFF
+  [file] "Named By Attribute" | "QuickSearch-Test.kmz" | 70 | 8580.085 m | feature:asset://icons/kml.png FFFFFFFF
+  [file] "Drop Point 4" | "QuickSearch-Test.kmz · Hydrant flow 1500 gpm" | 70 | 10276.367 m | feature:http://maps.google.com/mapfiles/kml/paddle/red-circle.png FFFF0000
+  [file] "Fire Perimeter" | "QuickSearch-Test.kmz · Acres: 1,240. Containment 30%" | 70 | 11961.933 m | feature:asset://icons/kml.png FFFFFFFF
+  [file] "Helispot H-1" | "QuickSearch-Test.kmz › Division Bravo · helitack Open 2" | 70 | 14041.201 m | feature:asset://icons/kml.png FFFFFFFF
+  [file] "Staging" | "QuickSearch-Test.kmz › Division Bravo · 12" | 70 | 15002.686 m | feature:asset://icons/kml.png FFFFFFFF
+enter: go to "Test Point 2"
+
+## "35.2271, -80.8431" (origin: no self)
+origin 39.5,-105.6 (map center)
+first status: Coordinate recognized.  Distances from map center.  Reading imported files…
+first rows: 1
+status: Coordinate recognized.  Distances from map center.
+  [go to] Go to {point 35.2271,-80.8431} | Read as decimal degrees · 35.22710, -80.84310 | 2231396.202 m
+enter: go to coordinate
+
+## "test" (origin: self invalid)
+origin 39.5,-105.6 (map center)
+first status: 3 matches.  Distances from map center.  Reading imported files…
+first rows: 3
+status: 10 matches.  Distances from map center.
+  [item] "Test Point 2" | "User Objects · near the gate" | 700 | 20041.845 m | item:b-m-p-s-m null
+  [item] "Test Point 1" | "User Objects" | 700 | 20641.757 m | item:b-m-p-s-m null
+  [file] "Test Point 1" | "QuickSearch-Test.kmz" | 700 | 20641.757 m | feature:asset://icons/kml.png FFFFFFFF
+  [item] "test point 3" | "User Objects" | 700 | 20641.757 m | item:b-m-p-s-m null
+  [file] "Mixed Bag" | "QuickSearch-Test.kmz › Division Bravo" | 70 | 8580.085 m | feature:asset://icons/kml.png FFFFFFFF
+  [file] "Named By Attribute" | "QuickSearch-Test.kmz" | 70 | 8580.085 m | feature:asset://icons/kml.png FFFFFFFF
+  [file] "Drop Point 4" | "QuickSearch-Test.kmz · Hydrant flow 1500 gpm" | 70 | 10276.367 m | feature:http://maps.google.com/mapfiles/kml/paddle/red-circle.png FFFF0000
+  [file] "Fire Perimeter" | "QuickSearch-Test.kmz · Acres: 1,240. Containment 30%" | 70 | 11961.933 m | feature:asset://icons/kml.png FFFFFFFF
+  [file] "Helispot H-1" | "QuickSearch-Test.kmz › Division Bravo · helitack Open 2" | 70 | 14041.201 m | feature:asset://icons/kml.png FFFFFFFF
+  [file] "Staging" | "QuickSearch-Test.kmz › Division Bravo · 12" | 70 | 15002.686 m | feature:asset://icons/kml.png FFFFFFFF
+enter: go to "Test Point 2"
+
+## "35.2271, -80.8431" (origin: self invalid)
+origin 39.5,-105.6 (map center)
+first status: Coordinate recognized.  Distances from map center.  Reading imported files…
+first rows: 1
+status: Coordinate recognized.  Distances from map center.
+  [go to] Go to {point 35.2271,-80.8431} | Read as decimal degrees · 35.22710, -80.84310 | 2231396.202 m
+enter: go to coordinate
+
+## "marker" over 250 markers (origin: self)
+origin 10,10 (you)
+first status: Too many matches; showing the top 200.  Distances from you.  Reading imported files…
+first rows: 200
+status: Too many matches; showing the top 200.  Distances from you.
+  [item] "Marker 000" | "User Objects" | 700 | 0 m | item:b-m-p-s-m null
+  [item] "Marker 001" | "User Objects" | 700 | 111.195 m | item:b-m-p-s-m null
+  [item] "Marker 002" | "User Objects" | 700 | 222.39 m | item:b-m-p-s-m null
+  [item] "Marker 003" | "User Objects" | 700 | 333.585 m | item:b-m-p-s-m null
+  [item] "Marker 004" | "User Objects" | 700 | 444.78 m | item:b-m-p-s-m null
+  [item] "Marker 005" | "User Objects" | 700 | 555.975 m | item:b-m-p-s-m null
+  [item] "Marker 006" | "User Objects" | 700 | 667.17 m | item:b-m-p-s-m null
+  [item] "Marker 007" | "User Objects" | 700 | 778.366 m | item:b-m-p-s-m null
+  [item] "Marker 008" | "User Objects" | 700 | 889.561 m | item:b-m-p-s-m null
+  [item] "Marker 009" | "User Objects" | 700 | 1000.756 m | item:b-m-p-s-m null
+  [item] "Marker 010" | "User Objects" | 700 | 1111.951 m | item:b-m-p-s-m null
+  [item] "Marker 011" | "User Objects" | 700 | 1223.146 m | item:b-m-p-s-m null
+  [item] "Marker 012" | "User Objects" | 700 | 1334.341 m | item:b-m-p-s-m null
+  [item] "Marker 013" | "User Objects" | 700 | 1445.536 m | item:b-m-p-s-m null
+  [item] "Marker 014" | "User Objects" | 700 | 1556.731 m | item:b-m-p-s-m null
+  [item] "Marker 015" | "User Objects" | 700 | 1667.926 m | item:b-m-p-s-m null
+  [item] "Marker 016" | "User Objects" | 700 | 1779.121 m | item:b-m-p-s-m null
+  [item] "Marker 017" | "User Objects" | 700 | 1890.316 m | item:b-m-p-s-m null
+  [item] "Marker 018" | "User Objects" | 700 | 2001.511 m | item:b-m-p-s-m null
+  [item] "Marker 019" | "User Objects" | 700 | 2112.707 m | item:b-m-p-s-m null
+  [item] "Marker 020" | "User Objects" | 700 | 2223.902 m | item:b-m-p-s-m null
+  [item] "Marker 021" | "User Objects" | 700 | 2335.097 m | item:b-m-p-s-m null
+  [item] "Marker 022" | "User Objects" | 700 | 2446.292 m | item:b-m-p-s-m null
+  [item] "Marker 023" | "User Objects" | 700 | 2557.487 m | item:b-m-p-s-m null
+  [item] "Marker 024" | "User Objects" | 700 | 2668.682 m | item:b-m-p-s-m null
+  ... 175 more rows, last: "Marker 199"
+enter: go to "Marker 000"
+
+# Index limits (FeatureIndex.build with small limits)
+101 "Drop Point 4" remarks="Hydrant flow 1500 gpm"
+102 "Helispot H-1" remarks="helitack Open 2"
+103 "Staging" remarks=""
+104 "Fire Perimeter" remarks=""
+105 "Named By Attribute" remarks=""

@@ -169,6 +169,43 @@ move into the core during steps 2 to 5, so a TAK-X host gets them for free.
   pasted coordinate (Go to row), no matches, and a search with over 200
   matches if one is handy.
 
+## Step 1: golden snapshots (tests only)
+
+`GoldenSnapshotTest` writes what QuickSearch 1.0 does to seven files in
+`app/src/test/resources/golden/` and fails on any difference:
+
+| File | What it locks |
+|---|---|
+| `coordinates.txt` | `CoordinateParser` over 164 inputs: every format, separators, labels, hemisphere orders, Unicode marks, map links, near-misses and non-coordinates |
+| `mgrs-utm-sweep.txt` | 1,222 points (one per UTM zone and band, plus edge cases), each as MGRS at 0 to 5 digit pairs and as UTM, made by ATAK's encoder and read back through `CoordinateParser` with ATAK's decoders, to 9 decimals. Step 2's core decoder must land in the same places |
+| `scores.txt` | `SearchScorer`: normalizing, word lists, the score of 59 queries against 25 sample items, one-typo matching, word-level scores |
+| `feature-text.txt` | `FeatureText`: HTML stripping, display names, searchable text, the 2,000-character cap |
+| `geomath.txt` | distances and offset boxes, including poles and the antimeridian |
+| `atak-layer.txt` | the decisions still in Android code, through `AtakLayerSpec` (a test-side transcription of 1.0): constants, every text in `strings.xml`, what each tap does, the screen layout, type words, item names and detail lines, feature fields, the status line in every state, the Go to row, the jump rule and the pin |
+| `search-session.txt` | whole searches over a sample map (nested groups, hidden and helper items, two imported files with folders) for 27 queries measured from your position, plus samples measured from the map centre (no fix, a 0,0 fix, an invalid fix): the first status line, the final ranked rows, the status line and what Enter does; the 200-result cap; the index limits |
+
+The whole snapshot is also produced under Turkish/Kathmandu and
+Arabic/Newfoundland locale and time-zone settings and must be identical.
+
+Regenerate on purpose, then review the diff before committing:
+`./gradlew testCivDebugUnitTest -Pquicksearch.golden.update=true`
+
+`AtakLayerSpec` describes 1.0 as it is and must not be "improved". When a
+decision moves into the core, the core's output has to match these files.
+
+### Pre-existing quirks the goldens show (for 1.0.1/1.1, not refactor commits)
+
+- `geo:0,0?q=35.2,-80.8(Label)`, Android's share format for a labelled
+  place, is read as 0,0 instead of the `q=` coordinates.
+- Any `http(s)` link with a number pair in it reads as a coordinate, for
+  example `https://example.com/page?id=12,34` goes to 12,34.
+- The user manual promises OpenStreetMap links, but OSM's own share forms
+  (`#map=15/35.2/-80.8` and `?mlat=…&mlon=…`) aren't recognized; only OSM
+  links that happen to contain `lat,lon` work.
+- ATAK's decoder rejects a few references its own encoder makes: at
+  exactly 0°, 180°W (`01NAA…`, UTM `01N 166021 0`) and two 0-digit polar
+  squares (`01CDS`, `01XDE`).
+
 ### Build notes
 
 - Test APKs have to load in the developer ATAK on the test tablet

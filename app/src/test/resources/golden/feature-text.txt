@@ -1,0 +1,51 @@
+# FeatureText.stripHtml
+"plain text" -> "plain text"
+"<b>bold</b> text" -> "bold text"
+"<table><tr><td>Unit</td><td>Engine 5</td></tr></table>" -> "Unit Engine 5"
+"<![CDATA[<p>Hydrant &amp; valve</p>]]>" -> "Hydrant & valve"
+"<script>var x = 1;</script>after" -> "after"
+"<STYLE type=\"text/css\">p{}</STYLE>shown" -> "shown"
+"a &lt;b&gt; &quot;c&quot; &apos;d&apos; &#39;e&#39; &nbsp;f" -> "a <b> \"c\" 'd' 'e' f"
+"&#65;&#x42;&#X43;&#99999999;&#xZZ;" -> "AB&#X43; &#xZZ;"
+"&amp;lt;" -> "&lt;"
+"line\u000Abreak\t\ttab" -> "line break tab"
+"<br/>x<br />y" -> "x y"
+"a < b and c > d" -> "a d"
+"<img src='x.png'>" -> ""
+"" -> ""
+"   " -> ""
+"<p>   </p>" -> ""
+"&#128293; fire" -> "🔥 fire"
+"Caf&#233;" -> "Café"
+null -> ""
+
+# FeatureText.displayName
+"Hydrant 4" null -> "Hydrant 4"
+"  Padded  " null -> "Padded"
+"" {name=From Attr} -> "From Attr"
+null {Name=<b>Html Name</b>} -> "Html Name"
+"   " {NAME=Upper} -> "Upper"
+null {nAmE=Mixed case key} -> null
+null {name=  , Name=Second} -> "Second"
+null {desc=no name} -> null
+null null -> null
+"Own" {name=Attr} -> "Own"
+
+# FeatureText.searchableText
+{description=<table><tr><td>Hydrant</td><td>flow 1500</td></tr></table>, Unit=Engine 5, Status=Active}
+  -> (33 chars) "Hydrant flow 1500 Engine 5 Active"
+{name=Skip me, Name:en=skip, name_alt=skip, NAME=skip, names=keep (not a name key)}
+  -> (21 chars) "keep (not a name key)"
+20 attributes
+  -> (4 chars) "kept"
+{a=, b=<p></p>, c=  x  , d=null}
+  -> (1 chars) "x"
+{}
+  -> (0 chars) ""
+null
+  -> (0 chars) ""
+40 attributes
+  -> (2000 chars) "value0 abcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghij value1 abcdefghijabcdefghijabcdefghijabcdefghijabcde ... abcdefghijabcdefghijabcdefghijabcdefghijabcdefghij value29 a"
+{description=01234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456 ... 12345678901234567890123456789012345678901234567890123456789}
+  -> (2000 chars) "012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789 ... 012345678901234567890123456789012345678901234567890123456789"
+MAX_CHARS = 2000
