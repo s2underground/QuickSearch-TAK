@@ -25,7 +25,6 @@
     <string name="row_go_to">Go to %1$s</string>
     <string name="row_read_as">Read as %1$s · %2$s</string>
     <string name="row_pin">Drop pin</string>
-    <string name="pin_remarks">Dropped by QuickSearch from: %1$s</string>
     <string name="fmt_dd">decimal degrees</string>
     <string name="fmt_dm">degrees, minutes</string>
     <string name="fmt_dms">degrees, minutes, seconds</string>

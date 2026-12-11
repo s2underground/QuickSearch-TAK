@@ -24,6 +24,7 @@ import com.atakmap.android.quicksearch.plugin.core.AtakLayerSpec.MapState;
 import com.atakmap.android.quicksearch.plugin.core.AtakLayerSpec.Source;
 import com.atakmap.android.quicksearch.plugin.core.CoordinateParser.Result;
 import com.atakmap.android.quicksearch.plugin.core.SearchScorer.Field;
+import com.atakmap.android.quicksearch.plugin.core.overlay.Pin;
 import com.atakmap.coremap.maps.coords.Ellipsoid;
 import com.atakmap.coremap.maps.coords.MGRSPoint;
 import com.atakmap.coremap.maps.coords.UTMPoint;
@@ -237,6 +238,14 @@ public class GoldenSnapshotTest {
     // MGRS / UTM sweep through ATAK's decoders
 
     static final String BANDS = "CDEFGHJKLMNPQRSTUVWX";
+
+    /** A core pin, written as AtakLayerSpec.pin writes 1.0's. */
+    static String pinLine(Pin p) {
+        return "jump, then place type=" + p.type + " color="
+                + String.format(Locale.US, "%08X", p.color) + " at "
+                + Golden.ll(p.lat, p.lon) + " remarks=\"" + p.remarks
+                + "\" showDetails=" + p.showDetails + ", then search again";
+    }
 
     /** What the plugin does: the parser with ATAK's grid decoder. */
     static Result parse(String in) {
@@ -847,8 +856,11 @@ public class GoldenSnapshotTest {
             for (double mpp : new double[] { 0.5, 3.0, 3.01, 250 })
                 sb.append("  jump at ").append(mpp).append(" m/px: ")
                         .append(AtakLayerSpec.jump(r, mpp)).append('\n');
-            sb.append("  pin: ").append(AtakLayerSpec.pin(r, s.trim()))
-                    .append('\n');
+            // Since step 3 the pin comes from the core; it must still be
+            // exactly 1.0's.
+            String pin = pinLine(Pin.at(r, s.trim()));
+            assertEquals(AtakLayerSpec.pin(r, s.trim()), pin);
+            sb.append("  pin: ").append(pin).append('\n');
         }
         return sb.toString();
     }

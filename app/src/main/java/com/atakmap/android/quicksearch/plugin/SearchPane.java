@@ -1,7 +1,6 @@
 package com.atakmap.android.quicksearch.plugin;
 
 import android.content.Context;
-import android.graphics.Color;
 import android.os.Handler;
 import android.os.Looper;
 import android.text.Editable;
@@ -23,6 +22,7 @@ import com.atakmap.android.quicksearch.plugin.atak.AtakGrids;
 import com.atakmap.android.quicksearch.plugin.core.CoordinateParser;
 import com.atakmap.android.quicksearch.plugin.core.GeoMath;
 import com.atakmap.android.quicksearch.plugin.core.SearchScorer;
+import com.atakmap.android.quicksearch.plugin.core.overlay.Pin;
 import com.atakmap.android.user.PlacePointTool;
 import com.atakmap.android.util.ATAKUtilities;
 import com.atakmap.coremap.log.Log;
@@ -412,15 +412,12 @@ final class SearchPane {
         if (coordinate == null)
             return;
         goToCoordinate();
-        GeoPoint target = new GeoPoint(coordinate.latitude,
-                coordinate.longitude);
-        new PlacePointTool.MarkerCreator(target)
-                .setType("b-m-p-s-m")
-                .setColor(Color.YELLOW)
-                .setMetaString("remarks",
-                        pluginContext.getString(R.string.pin_remarks,
-                                coordinateText))
-                .showCotDetails(false)
+        Pin pin = Pin.at(coordinate, coordinateText);
+        new PlacePointTool.MarkerCreator(new GeoPoint(pin.lat, pin.lon))
+                .setType(pin.type)
+                .setColor(pin.color)
+                .setMetaString("remarks", pin.remarks)
+                .showCotDetails(pin.showDetails)
                 .placePoint();
         mapView.post(runSearch);
     }

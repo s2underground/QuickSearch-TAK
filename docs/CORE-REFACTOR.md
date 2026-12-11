@@ -267,6 +267,28 @@ Tests added:
 Tests: 74 (was 44 after step 1), all passing; release build and lint as
 before (no new warnings).
 
+## Step 3: overlay model
+
+QuickSearch draws no shapes, so Blast's `OverlayShape` and `Style` aren't
+copied (they can be when a QuickSearch feature needs them). Its one map
+item is the Drop pin marker, now described by the core:
+
+- `core/overlay/Pin`: position, CoT type `b-m-p-s-m`, colour (opaque
+  yellow, ARGB), remarks `Dropped by QuickSearch from: <pasted text>`, and
+  "don't open the details pane". `Pin.at(coordinate, text)` builds it.
+- `SearchPane` places it with ATAK's `PlacePointTool` from those fields
+  (the jump before it and the search after it are unchanged; they move
+  with the map ports in step 5).
+- The remarks text moved from `strings.xml` (`pin_remarks`) into the core
+  as a constant: other devices see it, so it is a format, not a
+  translatable label.
+
+Goldens: the pin lines in `atak-layer.txt` are now written from the core's
+`Pin` and checked equal to `AtakLayerSpec`'s 1.0 transcription. The only
+golden change is the `strings.xml` listing losing `pin_remarks`. New
+`PinTest` checks the marker field by field against 1.0, including text
+with `%` in it. Tests: 76, all passing; release build and lint as before.
+
 ### Build notes
 
 - Test APKs have to load in the developer ATAK on the test tablet
