@@ -39,8 +39,6 @@ final class AtakLayerSpec {
     static final String PIN_TYPE = "b-m-p-s-m";
     static final int PIN_COLOR = 0xFFFFFF00; // android.graphics.Color.YELLOW
     static final boolean PIN_SHOWS_DETAILS = false;
-    /** 1.0's strings.xml pin_remarks (moved into the core in step 3). */
-    static final String PIN_REMARKS = "Dropped by QuickSearch from: %1$s";
 
     // ---- map items (MapItemSearcher) ------------------------------------
 
@@ -668,8 +666,7 @@ final class AtakLayerSpec {
         return "jump, then place type=" + PIN_TYPE + " color="
                 + String.format(Locale.US, "%08X", PIN_COLOR)
                 + " at " + Golden.ll(c.latitude, c.longitude)
-                + " remarks=\""
-                + String.format(Locale.US, PIN_REMARKS, coordinateText)
+                + " remarks=\"" + Strings.get("pin_remarks", coordinateText)
                 + "\" showDetails=" + PIN_SHOWS_DETAILS
                 + ", then search again";
     }

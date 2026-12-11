@@ -1,0 +1,68 @@
+# QuickSearch's screen as the core describes it. Points show as {point lat,lon}
+# (the host writes them in the user's format), distances in metres.
+
+## empty box (typed "")
+box: hint "Name, callsign, remarks, or coordinates", clear "Clear search" hidden
+text [status, 13 DIM]: "Search markers and imported files (KML/KMZ, shapefiles, GPX) by name, description, icon or group, or paste a coordinate (MGRS, UTM, lat/lon, map link)."
+rows: 0, enter: null
+
+## typing, files still being read (typed "fire ")
+box: hint "Name, callsign, remarks, or coordinates", clear "Clear search" shown
+text [status, 13 DIM]: "2 matches.  Distances from you.  Reading imported files…"
+row: icon result 0 | "Hydrant 1" | "User Objects · near gate 0" | 0 m | no button | tap go:0, hold menu:0
+row: icon result 1 | "Hydrant 2" | "User Objects · near gate 1" | 125.5 m | no button | tap go:1, hold menu:1
+rows: 2, enter: go:0
+
+## typing, files being searched, nothing yet (typed "fire")
+box: hint "Name, callsign, remarks, or coordinates", clear "Clear search" shown
+text [status, 13 DIM]: "Searching imported files…"
+rows: 0, enter: null
+
+## results, from you (typed "fire")
+box: hint "Name, callsign, remarks, or coordinates", clear "Clear search" shown
+text [status, 13 DIM]: "3 matches.  Distances from you."
+row: icon result 0 | "Hydrant 1" | "User Objects · near gate 0" | 0 m | no button | tap go:0, hold menu:0
+row: icon result 1 | "Hydrant 2" | "User Objects · near gate 1" | 125.5 m | no button | tap go:1, hold menu:1
+row: icon result 2 | "Hydrant 3" | (no detail) | 251 m | no button | tap go:2, hold menu:2
+rows: 3, enter: go:0
+
+## results, from the map centre (typed "fire")
+box: hint "Name, callsign, remarks, or coordinates", clear "Clear search" shown
+text [status, 13 DIM]: "1 match.  Distances from map center."
+row: icon result 0 | "Hydrant 1" | "User Objects · near gate 0" | 0 m | no button | tap go:0, hold menu:0
+rows: 1, enter: go:0
+
+## no matches (typed "zzz")
+box: hint "Name, callsign, remarks, or coordinates", clear "Clear search" shown
+text [status, 13 DIM]: "No matches. Map items searched: 12. Imported features searched: 40."
+rows: 0, enter: null
+
+## coordinate (typed "17SNV1234567890")
+box: hint "Name, callsign, remarks, or coordinates", clear "Clear search" shown
+text [status, 13 DIM]: "Coordinate recognized.  Distances from you."
+row: icon position | "Go to {point 35.8551383,-80.8632772}" | "Read as MGRS · 35.85514, -80.86328" | 404555.13 m | button "Drop pin" -> pin | tap go_coordinate, hold pin
+rows: 1, enter: go_coordinate
+
+## coordinate, no origin (typed "35.2271, -80.8431")
+box: hint "Name, callsign, remarks, or coordinates", clear "Clear search" shown
+text [status, 13 DIM]: "Coordinate recognized.  Distances from map center."
+row: icon position | "Go to {point 35.2271,-80.8431}" | "Read as decimal degrees · 35.22710, -80.84310" | - | button "Drop pin" -> pin | tap go_coordinate, hold pin
+rows: 1, enter: go_coordinate
+
+## coordinate that also matches results (typed "35.2271 -80.8431")
+box: hint "Name, callsign, remarks, or coordinates", clear "Clear search" shown
+text [status, 13 DIM]: "2 matches.  Distances from you."
+row: icon position | "Go to {point 35.2271,-80.8431}" | "Read as decimal degrees · 35.22710, -80.84310" | 452210.776 m | button "Drop pin" -> pin | tap go_coordinate, hold pin
+row: icon result 0 | "Hydrant 1" | "User Objects · near gate 0" | 0 m | no button | tap go:0, hold menu:0
+row: icon result 1 | "Hydrant 2" | "User Objects · near gate 1" | 125.5 m | no button | tap go:1, hold menu:1
+rows: 3, enter: go_coordinate
+
+## too many matches (typed "a")
+box: hint "Name, callsign, remarks, or coordinates", clear "Clear search" shown
+text [status, 13 DIM]: "Too many matches; showing the top 200.  Distances from you."
+row: icon result 0 | "Hydrant 1" | "User Objects · near gate 0" | 0 m | no button | tap go:0, hold menu:0
+row: icon result 1 | "Hydrant 2" | "User Objects · near gate 1" | 125.5 m | no button | tap go:1, hold menu:1
+row: icon result 2 | "Hydrant 3" | (no detail) | 251 m | no button | tap go:2, hold menu:2
+row: icon result 3 | "Hydrant 4" | "User Objects · near gate 3" | - | no button | tap go:3, hold menu:3
+... 196 more rows
+rows: 200, enter: go:0

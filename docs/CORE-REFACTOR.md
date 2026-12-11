@@ -285,9 +285,84 @@ item is the Drop pin marker, now described by the core:
 
 Goldens: the pin lines in `atak-layer.txt` are now written from the core's
 `Pin` and checked equal to `AtakLayerSpec`'s 1.0 transcription. The only
-golden change is the `strings.xml` listing losing `pin_remarks`. New
+golden change was the `strings.xml` listing losing `pin_remarks` (undone
+in step 4, where the tests read a kept copy of 1.0's `strings.xml`). New
 `PinTest` checks the marker field by field against 1.0, including text
 with `%` in it. Tests: 76, all passing; release build and lint as before.
+
+## Step 4: screen model
+
+The search pane is now described by the core and drawn by the host:
+
+- `core/screen/SearchScreen` builds the screen from a `State` (the text,
+  the coordinate, the origin, the results so far, whether imported files
+  are still being read or searched, the counts): a `SearchBox` (hint,
+  clear button label, clear shown), the status line (`Text`, slot
+  `status`), a Go to row when the text is a coordinate, then one
+  `ResultRow` per result. It also says what Enter does
+  (`SearchScreen.enter`) and names every action (`go_coordinate`, `pin`,
+  `go:<n>`, `menu:<n>`).
+- New generic items, QuickSearch's own (Blast has nothing like them):
+  `SearchBox`, and `ResultRow` (icon, title, detail line, distance,
+  optional button, tap and long-press). Blast's `Screen`, `Item`, `Text`,
+  `Tone` and `Button` are copied unchanged (only the package differs).
+  `ListRow` isn't copied: it has no icon, second line or long-press.
+- `core/Hit` (name, detail, score, distance, and the ranking order) and
+  `core/Results` (merge, rank, cap at 200) move out of `SearchHit` and
+  `SearchPane`. `SearchHit` now extends `Hit` and only adds ATAK's go-to
+  and icon.
+- `core/Texts`: every text moved out of `strings.xml`, word for word.
+  `strings.xml` keeps only the app's name and description (Android reads
+  those). The hint, the clear button's label and the Drop pin label are
+  set in code from the core, with the same look.
+- `core/port/Formats` (new port): the point in the user's coordinate
+  format and distances in the user's units. `atak/AtakFormats` uses
+  ATAK's `UnitPreferences` and `SpanUtilities`, as 1.0's result list did.
+- `SearchPane` keeps the searching, the threads and the map moves; it
+  fills a `State`, builds the screen, puts the status text and rows on
+  screen, and runs the actions. `ResultAdapter` draws `ResultRow`s with
+  the same row layout.
+
+Checks that it looks and acts like 1.0:
+
+- The tests now read a copy of 1.0's `strings.xml`
+  (`src/test/resources/strings-1.0.xml`), so `AtakLayerSpec` and the
+  goldens stay exactly as written in step 1 (`atak-layer.txt` is back to
+  its step-1 contents).
+- `CoreScreens` builds the core's screen at every moment the goldens
+  record (the status line for all 85 state combinations, the Go to row
+  for each sample coordinate, and the first and final screens of all
+  search sessions) and checks it against `AtakLayerSpec`: status text,
+  ranked order and total, Go to title, detail, distance, pin button, tap
+  and long-press, each result row, and what Enter does.
+- `TextsTest`: each core text equals 1.0's string (counts and formats over
+  a range of numbers), and `strings.xml` holds only name and description.
+- `SearchScreenTest` → `screen.txt`: the whole screen in ten states
+  (empty, typing while files are read, results from you and from the map
+  centre, no matches, coordinate with and without an origin, coordinate
+  plus results, over 200 matches). This is what a TAK-X or desktop host
+  has to draw.
+
+Known differences (not visible on an English device):
+
+- Numbers in the status line ("No matches. Map items searched: 12…",
+  "Too many matches; showing the top 200.", "5 matches.") are written
+  with Western digits everywhere. 1.0 let Android format them in the
+  device's language, so a tablet set to Arabic, Persian or another
+  language with its own digits showed those digits inside the English
+  sentence.
+- Distances and the Go to point are formatted when the results are
+  listed rather than when each row scrolls into view. Changing ATAK's
+  units while the pane is open shows on the next search instead of on
+  scroll.
+
+Tests: 81, all passing. Release build and lint as before (the two lint
+notes about the hint and the clear button's label being set in code are
+marked as intended in the layout).
+
+Device check needed for this step: the pane is now filled from the core,
+so it should be compared with the before-screenshots (empty pane, marker
+search, KMZ search, pasted coordinate, no matches).
 
 ### Build notes
 

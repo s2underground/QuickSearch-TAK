@@ -14,9 +14,11 @@ import org.w3c.dom.Element;
 import org.w3c.dom.NodeList;
 
 /**
- * The plugin's own English texts, read from res/values/strings.xml, so the
- * golden files show exactly what the pane shows. The XML is parsed with
- * DTDs and external entities disabled.
+ * QuickSearch 1.0's English texts, read from a copy of its
+ * res/values/strings.xml (src/test/resources/strings-1.0.xml), so the
+ * golden files show exactly what 1.0's pane shows. Since step 4 the texts
+ * live in the core ({@link Texts}) and must stay equal to these. The XML
+ * is parsed with DTDs and external entities disabled.
  */
 final class Strings {
 
@@ -68,6 +70,23 @@ final class Strings {
             return;
         Map<String, String> s = new LinkedHashMap<>();
         Map<String, String> p = new LinkedHashMap<>();
+        parse(file("src/test/resources/strings-1.0.xml"), s, p);
+        strings = s;
+        plurals = p;
+    }
+
+    /** The app's strings.xml as it is now (name -> text; plurals too). */
+    static Map<String, String> current() {
+        Map<String, String> s = new LinkedHashMap<>();
+        Map<String, String> p = new LinkedHashMap<>();
+        parse(file("src/main/res/values/strings.xml"), s, p);
+        for (Map.Entry<String, String> e : p.entrySet())
+            s.put("plurals:" + e.getKey(), e.getValue());
+        return s;
+    }
+
+    private static void parse(File file, Map<String, String> s,
+            Map<String, String> p) {
         try {
             DocumentBuilderFactory f = DocumentBuilderFactory.newInstance();
             f.setFeature(
@@ -83,7 +102,7 @@ final class Strings {
             f.setXIncludeAware(false);
             f.setExpandEntityReferences(false);
             DocumentBuilder b = f.newDocumentBuilder();
-            Document d = b.parse(file());
+            Document d = b.parse(file);
             NodeList list = d.getElementsByTagName("string");
             for (int i = 0; i < list.getLength(); i++) {
                 Element e = (Element) list.item(i);
@@ -103,8 +122,6 @@ final class Strings {
         } catch (Exception ex) {
             throw new AssertionError(ex);
         }
-        strings = s;
-        plurals = p;
     }
 
     /** Android's resource escapes: \' \" \\ \n \t \@ \?. */
@@ -122,13 +139,13 @@ final class Strings {
         return sb.toString();
     }
 
-    /** src/main/res/values/strings.xml, from the project or app folder. */
-    private static File file() {
+    /** A file of the app module, from the project or app folder. */
+    private static File file(String rel) {
         for (String base : new String[] { ".", "app" }) {
-            File f = new File(base, "src/main/res/values/strings.xml");
+            File f = new File(base, rel);
             if (f.isFile())
                 return f;
         }
-        throw new AssertionError("strings.xml not found");
+        throw new AssertionError(rel + " not found");
     }
 }

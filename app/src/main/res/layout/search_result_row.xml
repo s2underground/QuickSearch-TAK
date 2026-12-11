@@ -52,7 +52,8 @@
         android:textColor="#C8C8C8"
         android:textSize="13sp" />
 
-    <!-- not focusable, so tapping the rest of the row still works -->
+    <!-- not focusable, so tapping the rest of the row still works;
+         its label comes from the core -->
     <Button
         android:id="@+id/row_pin"
         android:layout_width="wrap_content"
@@ -63,7 +64,6 @@
         android:minWidth="0dp"
         android:paddingStart="10dp"
         android:paddingEnd="10dp"
-        android:text="@string/row_pin"
         android:textSize="13sp"
         android:visibility="gone" />
 

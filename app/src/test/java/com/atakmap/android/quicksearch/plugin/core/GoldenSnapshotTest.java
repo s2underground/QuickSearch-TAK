@@ -25,6 +25,7 @@ import com.atakmap.android.quicksearch.plugin.core.AtakLayerSpec.Source;
 import com.atakmap.android.quicksearch.plugin.core.CoordinateParser.Result;
 import com.atakmap.android.quicksearch.plugin.core.SearchScorer.Field;
 import com.atakmap.android.quicksearch.plugin.core.overlay.Pin;
+import com.atakmap.android.quicksearch.plugin.core.screen.SearchScreen;
 import com.atakmap.coremap.maps.coords.Ellipsoid;
 import com.atakmap.coremap.maps.coords.MGRSPoint;
 import com.atakmap.coremap.maps.coords.UTMPoint;
@@ -813,8 +814,10 @@ public class GoldenSnapshotTest {
                 null, "", "point", "fire hydrant"))).append('\n');
 
         sb.append("\n# Status line (SearchPane.statusText)\n");
-        sb.append("empty box -> ").append(AtakLayerSpec.statusText("",
-                false, 0, true, false, false, 0, 0)).append('\n');
+        // Since step 4 the core writes the status line; CoreScreens checks
+        // it against AtakLayerSpec (1.0) for every case.
+        sb.append("empty box -> ").append(CoreScreens.status("", false, 0,
+                true, false, false, 0, 0)).append('\n');
         int[] counts = { 0, 1, 2, 199, 200, 201, 5000 };
         for (boolean coord : new boolean[] { false, true })
             for (boolean self : new boolean[] { true, false })
@@ -827,9 +830,9 @@ public class GoldenSnapshotTest {
                                         : pend == 1 ? "indexing"
                                                 : "searching")
                                 .append(" count=").append(c).append(" -> ")
-                                .append(AtakLayerSpec.statusText("abc",
-                                        coord, c, self, pend > 0, pend == 1,
-                                        17, 1234))
+                                .append(CoreScreens.status("abc", coord, c,
+                                        self, pend > 0, pend == 1, 17,
+                                        1234))
                                 .append('\n');
                     }
 
@@ -843,6 +846,10 @@ public class GoldenSnapshotTest {
         double[] origin = { 38.0406, -84.5037 };
         for (String s : samples) {
             Result r = parse(s);
+            CoreScreens.check(s, CoreScreens.state(s.trim(), r, origin,
+                    true, Results.none(), false, false, 0, 0),
+                    AtakLayerSpec.statusText(s.trim(), true, 0, true, false,
+                            false, 0, 0));
             sb.append(show(s)).append('\n');
             sb.append("  title: ").append(AtakLayerSpec.goToTitle(r))
                     .append('\n');
@@ -1065,9 +1072,18 @@ public class GoldenSnapshotTest {
         sb.append("origin ").append(Golden.ll(origin[0], origin[1]))
                 .append(isSelf[0] ? " (you)" : " (map center)").append('\n');
         if (pending) {
-            sb.append("first status: ").append(AtakLayerSpec.statusText(
-                    coordinateText, coordinate != null, total[0], isSelf[0],
-                    true, !m.indexBuilt, searched[0], 0)).append('\n');
+            String status = AtakLayerSpec.statusText(coordinateText,
+                    coordinate != null, total[0], isSelf[0], true,
+                    !m.indexBuilt, searched[0], 0);
+            // the core's screen for the same moment must match 1.0's
+            int rows = CoreScreens.rows(CoreScreens.check(text,
+                    CoreScreens.state(coordinateText, coordinate, origin,
+                            isSelf[0], CoreScreens.merge(items,
+                                    new ArrayList<Hit>(), shown, total[0]),
+                            true, !m.indexBuilt, searched[0], 0),
+                    status)).size();
+            assertEquals(shown.size() + (coordinate != null ? 1 : 0), rows);
+            sb.append("first status: ").append(status).append('\n');
             sb.append("first rows: ").append(shown.size()
                     + (coordinate != null ? 1 : 0)).append('\n');
         }
@@ -1075,9 +1091,15 @@ public class GoldenSnapshotTest {
         // final: files merged in
         List<Hit> features = AtakLayerSpec.searchFeatures(index, q, origin);
         shown = AtakLayerSpec.merge(items, features, total);
-        sb.append("status: ").append(AtakLayerSpec.statusText(
-                coordinateText, coordinate != null, total[0], isSelf[0],
-                false, false, searched[0], index.size())).append('\n');
+        String status = AtakLayerSpec.statusText(coordinateText,
+                coordinate != null, total[0], isSelf[0], false, false,
+                searched[0], index.size());
+        SearchScreen.State core = CoreScreens.state(coordinateText,
+                coordinate, origin, isSelf[0], CoreScreens.merge(items,
+                        features, shown, total[0]),
+                false, false, searched[0], index.size());
+        CoreScreens.check(text, core, status);
+        sb.append("status: ").append(status).append('\n');
         if (coordinate != null) {
             sb.append("  [go to] ").append(AtakLayerSpec.goToTitle(
                     coordinate)).append(" | ")
@@ -1108,6 +1130,12 @@ public class GoldenSnapshotTest {
         String enter = coordinate != null ? "go to coordinate"
                 : shown.isEmpty() ? "nothing"
                         : "go to " + show(shown.get(0).name);
+        String coreEnter = SearchScreen.enter(core);
+        assertEquals(enter, coreEnter == null ? "nothing"
+                : coreEnter.equals(SearchScreen.GO_COORDINATE)
+                        ? "go to coordinate"
+                        : "go to " + show(core.results.shown
+                                .get(SearchScreen.hitIndex(coreEnter)).name));
         sb.append("enter: ").append(enter).append('\n');
     }
 }

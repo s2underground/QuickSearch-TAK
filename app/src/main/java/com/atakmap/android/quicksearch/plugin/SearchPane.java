@@ -18,11 +18,20 @@ import android.widget.TextView;
 import com.atak.plugins.impl.PluginLayoutInflater;
 import com.atakmap.android.maps.MapView;
 import com.atakmap.android.maps.Marker;
+import com.atakmap.android.preference.UnitPreferences;
+import com.atakmap.android.quicksearch.plugin.atak.AtakFormats;
 import com.atakmap.android.quicksearch.plugin.atak.AtakGrids;
 import com.atakmap.android.quicksearch.plugin.core.CoordinateParser;
 import com.atakmap.android.quicksearch.plugin.core.GeoMath;
+import com.atakmap.android.quicksearch.plugin.core.Results;
 import com.atakmap.android.quicksearch.plugin.core.SearchScorer;
 import com.atakmap.android.quicksearch.plugin.core.overlay.Pin;
+import com.atakmap.android.quicksearch.plugin.core.screen.Item;
+import com.atakmap.android.quicksearch.plugin.core.screen.ResultRow;
+import com.atakmap.android.quicksearch.plugin.core.screen.Screen;
+import com.atakmap.android.quicksearch.plugin.core.screen.SearchBox;
+import com.atakmap.android.quicksearch.plugin.core.screen.SearchScreen;
+import com.atakmap.android.quicksearch.plugin.core.screen.Text;
 import com.atakmap.android.user.PlacePointTool;
 import com.atakmap.android.util.ATAKUtilities;
 import com.atakmap.coremap.log.Log;
@@ -37,7 +46,8 @@ import java.util.concurrent.Executors;
 import java.util.concurrent.ThreadFactory;
 
 /**
- * The search panel: a text box, a status line and a results list.
+ * The search panel: a text box, a status line and a results list, drawn
+ * from the core's {@link SearchScreen}.
  *
  * Typing searches map items (markers, shapes, routes, contacts) right away
  * on the UI thread, and features in imported files (KML/KMZ, shapefiles,
@@ -50,7 +60,6 @@ final class SearchPane {
 
     private static final String TAG = "QuickSearch.SearchPane";
 
-    static final int MAX_RESULTS = 200;
     private static final long DEBOUNCE_MS = 200;
     // when zoomed out further than this (meters per pixel), a coordinate
     // jump also zooms in; otherwise it only pans and keeps the user's zoom
@@ -79,6 +88,7 @@ final class SearchPane {
     private final ImageButton clear;
     private final TextView status;
     private final ResultAdapter adapter;
+    private final AtakFormats formats;
 
     // UI thread state for the current search
     private CoordinateParser.Result coordinate;
@@ -88,6 +98,8 @@ final class SearchPane {
     private List<SearchHit> itemHits = Collections.emptyList();
     private List<SearchHit> featureHits = Collections.emptyList();
     private boolean featuresPending;
+    private SearchScreen.State state = new SearchScreen.State();
+    private Results<SearchHit> results = Results.none();
     private volatile int searchSeq; // read by the worker thread
 
     private final Runnable runSearch = new Runnable() {
@@ -114,12 +126,17 @@ final class SearchPane {
         clear = root.findViewById(R.id.search_clear);
         status = root.findViewById(R.id.search_status);
         ListView list = root.findViewById(R.id.search_results);
+        formats = new AtakFormats(new UnitPreferences(mapView.getContext()));
+
+        SearchBox box = SearchScreen.box("");
+        input.setHint(box.hint);
+        clear.setContentDescription(box.clearLabel);
 
         adapter = new ResultAdapter(pluginContext, mapView,
-                new Runnable() {
+                new ResultAdapter.Actions() {
                     @Override
-                    public void run() {
-                        dropPinAtCoordinate();
+                    public void run(String action) {
+                        SearchPane.this.run(action);
                     }
                 });
         list.setAdapter(adapter);
@@ -128,11 +145,7 @@ final class SearchPane {
             @Override
             public void onItemClick(AdapterView<?> parent, View view,
                     int position, long id) {
-                ResultAdapter.Row row = adapter.getItem(position);
-                if (row.isCoordinate())
-                    goToCoordinate();
-                else
-                    goTo(row.hit, false);
+                run(adapter.getItem(position).tap);
             }
         });
         list.setOnItemLongClickListener(
@@ -140,11 +153,7 @@ final class SearchPane {
                     @Override
                     public boolean onItemLongClick(AdapterView<?> parent,
                             View view, int position, long id) {
-                        ResultAdapter.Row row = adapter.getItem(position);
-                        if (row.isCoordinate())
-                            dropPinAtCoordinate();
-                        else
-                            goTo(row.hit, true);
+                        run(adapter.getItem(position).longPress);
                         return true;
                     }
                 });
@@ -161,7 +170,8 @@ final class SearchPane {
 
             @Override
             public void afterTextChanged(Editable s) {
-                clear.setVisibility(s.length() > 0 ? View.VISIBLE
+                clear.setVisibility(SearchScreen.box(s.toString()).clearShown
+                        ? View.VISIBLE
                         : View.INVISIBLE);
                 handler.removeCallbacks(runSearch);
                 handler.postDelayed(runSearch, DEBOUNCE_MS);
@@ -202,17 +212,7 @@ final class SearchPane {
         handler.removeCallbacks(runSearch);
         if (!input.getText().toString().trim().equals(coordinateText))
             refresh();
-        if (coordinate != null) {
-            goToCoordinate();
-        } else {
-            for (int i = 0; i < adapter.getCount(); i++) {
-                ResultAdapter.Row row = adapter.getItem(i);
-                if (!row.isCoordinate()) {
-                    goTo(row.hit, false);
-                    break;
-                }
-            }
-        }
+        run(SearchScreen.enter(state));
         return true;
     }
 
@@ -310,53 +310,51 @@ final class SearchPane {
     }
 
     private void showResults() {
-        List<SearchHit> all = new ArrayList<>(itemHits.size()
-                + featureHits.size());
-        all.addAll(itemHits);
-        all.addAll(featureHits);
-        Collections.sort(all, SearchHit.BY_RANK);
-        int total = all.size();
-        if (all.size() > MAX_RESULTS)
-            all = all.subList(0, MAX_RESULTS);
+        results = Results.merge(itemHits, featureHits);
 
-        List<ResultAdapter.Row> rows = new ArrayList<>(all.size() + 1);
-        if (coordinate != null)
-            rows.add(ResultAdapter.Row.forCoordinate(coordinate, origin));
-        for (SearchHit h : all)
-            rows.add(ResultAdapter.Row.forHit(h));
-        adapter.setRows(rows);
+        SearchScreen.State s = new SearchScreen.State();
+        s.query = coordinateText;
+        s.coordinate = coordinate;
+        if (origin != null) {
+            s.originLat = origin.getLatitude();
+            s.originLon = origin.getLongitude();
+        }
+        s.originIsSelf = originIsSelf;
+        s.results = results;
+        s.filesPending = featuresPending;
+        s.indexing = featuresPending && featureIndex.needsRebuild();
+        s.itemsSearched = searcher.getSearchedCount();
+        // Read only when "No matches" will show it, as 1.0 did: it takes
+        // the index lock, which the worker may hold while searching.
+        if (!coordinateText.isEmpty() && coordinate == null
+                && results.total == 0 && !featuresPending)
+            s.featuresIndexed = featureIndex.getIndexedCount();
+        state = s;
 
-        status.setText(statusText(total));
+        Screen screen = SearchScreen.build(input.getText().toString(), s,
+                formats);
+        List<ResultRow> rows = new ArrayList<>();
+        for (Item it : screen.items())
+            if (it instanceof ResultRow)
+                rows.add((ResultRow) it);
+        adapter.setRows(rows, results.shown);
+        status.setText(((Text) screen.slot(SearchScreen.SLOT_STATUS)).text);
     }
 
-    private String statusText(int count) {
-        if (coordinateText.isEmpty())
-            return pluginContext.getString(R.string.status_hint);
-
-        String from = pluginContext.getString(originIsSelf
-                ? R.string.status_from_self
-                : R.string.status_from_center);
-        String pending = featuresPending
-                ? "  " + pluginContext.getString(featureIndex.needsRebuild()
-                        ? R.string.status_indexing
-                        : R.string.status_searching_files)
-                : "";
-
-        if (coordinate != null && count == 0)
-            return pluginContext.getString(R.string.status_coordinate)
-                    + "  " + from + pending;
-        if (count == 0) {
-            if (featuresPending)
-                return pending.trim();
-            return pluginContext.getString(R.string.status_none,
-                    searcher.getSearchedCount(),
-                    featureIndex.getIndexedCount());
+    /** Runs a screen action (see {@link SearchScreen}). */
+    private void run(String action) {
+        if (action == null)
+            return;
+        if (action.equals(SearchScreen.GO_COORDINATE)) {
+            goToCoordinate();
+        } else if (action.equals(SearchScreen.PIN)) {
+            dropPinAtCoordinate();
+        } else {
+            int i = SearchScreen.hitIndex(action);
+            if (i >= 0 && i < results.shown.size())
+                goTo(results.shown.get(i),
+                        action.startsWith(SearchScreen.MENU));
         }
-        String n = count > MAX_RESULTS
-                ? pluginContext.getString(R.string.status_many, MAX_RESULTS)
-                : pluginContext.getResources().getQuantityString(
-                        R.plurals.status_count, count, count);
-        return n + "  " + from + pending;
     }
 
     private GeoPoint selfLocation() {

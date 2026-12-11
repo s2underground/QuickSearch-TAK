@@ -8,8 +8,6 @@ import com.atakmap.android.quicksearch.plugin.core.overlay.Pin;
 
 import org.junit.Test;
 
-import java.util.Locale;
-
 /**
  * Refactor step 3: the Drop pin marker, now described by the core, is
  * exactly what 1.0 placed (other devices see it).
@@ -33,8 +31,7 @@ public class PinTest {
             assertEquals(AtakLayerSpec.PIN_SHOWS_DETAILS, p.showDetails);
             // 1.0 formatted the pasted text into strings.xml's
             // pin_remarks; a % in the text is not a format there either.
-            assertEquals(String.format(Locale.US, AtakLayerSpec.PIN_REMARKS,
-                    text), p.remarks);
+            assertEquals(Strings.get("pin_remarks", text), p.remarks);
         }
     }
 
