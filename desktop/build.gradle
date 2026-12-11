@@ -1,0 +1,56 @@
+// QuickSearch Desktop: a test harness, not a product. QuickSearch's core
+// (from the ATAK plugin's sources, unchanged) with the Swing pane meant
+// for TAK-X, an offline map and sample data. Plain Java, no ATAK.
+//   gradle run      start it (-Pfiles="a.kml b.kmz" opens files too)
+//   gradle test     the harness's own tests (the core's run with the plugin)
+plugins {
+    id 'application'
+}
+
+// Java 17 bytecode, as TAK-X runs; builds with any JDK 17 or later.
+tasks.withType(JavaCompile).configureEach {
+    options.release = 17
+    options.encoding = 'UTF-8'
+    options.compilerArgs += ['-Xlint:all', '-Xlint:-serial']
+}
+
+repositories {
+    mavenCentral()
+}
+
+dependencies {
+    testImplementation 'junit:junit:4.13.2'
+}
+
+sourceSets {
+    main {
+        java {
+            srcDirs = ['src/main/java', '../app/src/main/java']
+            include 'com/atakmap/android/quicksearch/plugin/core/**'
+            include 'com/atakmap/android/quicksearch/plugin/swing/**'
+            include 'com/atakmap/android/quicksearch/plugin/desktop/**'
+        }
+    }
+}
+
+application {
+    mainClass = 'com.atakmap.android.quicksearch.plugin.desktop.QuickSearchDesktop'
+}
+
+run {
+    def files = project.findProperty('files')
+    if (files)
+        args files.toString().split(/\s+/)
+}
+
+test {
+    // the Swing pane's tests build components without a screen
+    systemProperty 'java.awt.headless', 'true'
+}
+
+jar {
+    archiveFileName = 'quicksearch-desktop.jar'
+    manifest {
+        attributes 'Main-Class': application.mainClass
+    }
+}

@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<kml xmlns="http://www.opengis.net/kml/2.2"><Document><name>QuickSearch Test</name>
+<Folder><name>Division Alpha</name>
+<Placemark><name>Helispot H-1</name><description><![CDATA[<b>Landing zone</b> on the ridge. Bucket dips from Lake Pine.]]></description><ExtendedData><Data name="Unit"><value>Helitack 7</value></Data><Data name="Status"><value>Open</value></Data></ExtendedData>
+<Point><coordinates>-105.52,39.02,0</coordinates></Point></Placemark>
+<Placemark><name>Drop Point 4</name><description><![CDATA[<table><tr><td>Water</td><td>Hydrant at north gate, 1000 gpm</td></tr></table>]]></description><ExtendedData><Data name="Unit"><value>Engine 22</value></Data></ExtendedData>
+<Point><coordinates>-105.505,39.012,0</coordinates></Point></Placemark>
+</Folder>
+<Folder><name>Division Bravo</name>
+<Placemark><name>Staging Area</name><description><![CDATA[ICP overflow parking &amp; fuel truck.]]></description><ExtendedData><Data name="Status"><value>Active</value></Data></ExtendedData>
+<Point><coordinates>-105.49,39.0,0</coordinates></Point></Placemark>
+<Placemark><name>Medical Unit</name><description><![CDATA[EMT station, ambulance on standby.]]></description>
+<Point><coordinates>-105.5,38.995,0</coordinates></Point></Placemark>
+<Placemark><name>Fire Perimeter</name><description>Updated 0800 hrs, 450 acres, 20% contained.</description>
+<Polygon><outerBoundaryIs><LinearRing><coordinates>
+-105.53,39.03,0 -105.47,39.03,0 -105.47,38.99,0 -105.53,38.99,0 -105.53,39.03,0
+</coordinates></LinearRing></outerBoundaryIs></Polygon></Placemark>
+</Folder>
+</Document></kml>

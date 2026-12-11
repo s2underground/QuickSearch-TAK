@@ -428,7 +428,76 @@ All goldens are unchanged. Tests: 87, all passing. Release build and lint
 as before. Core: about 2,800 lines (it was 830 in 1.0, before the copies
 from Blast); ATAK side: about 1,230.
 
-### Build notes
+## Step 6: a second host
+
+### 6a: QuickSearch Desktop, a test harness (`desktop/`)
+
+The core runs unchanged on a plain desktop JVM, with no ATAK. See
+`desktop/README.md` for running it.
+
+- `desktop/` is its own Gradle build (`cd desktop && gradle run`,
+  `gradle test`) that compiles the core straight from
+  `app/src/main/java`. The ATAK build doesn't include it, and
+  `.gitattributes` keeps it out of `git archive`, so the TAK.gov source
+  zip is unchanged. Nothing under `app/` changed in this step.
+- `swing/SwingPane` is the pane in Swing: the search box with its hint and
+  clear button, the status line, result rows (icon, name, detail,
+  distance, Drop pin). It is the desktop twin of `SearchPane`: rows from
+  `SearchScreen`, the 200 ms debounce, a background thread
+  ("QuickSearch-files") for the file search, stale results dropped by the
+  core. A right-click does what a long press does. Text from map items
+  and files never renders as Swing HTML. Its host interfaces are
+  `FeatureSource` (the `ImportedFeatures` port plus the index) and
+  `RowIcons`. This is the part a TAK-X QuickSearch reuses (TAK-X panels
+  are Swing).
+- The desktop host's ports: `Markers` (map items in groups, one reused
+  item view as on ATAK), `DesktopMap` (`MapControl` over a Web Mercator
+  `Viewport`; no position until you set one), `Imports`, `KmlReader` and
+  `FeatureIndex` (imported KML/KMZ; each placemark goes through the
+  core's `Features.Builder` on the pane's background thread),
+  `DesktopFormats` (MGRS, m/km) and the core's `CoreGrids`. `MapPanel`
+  draws an offline grid map with the markers, placemarks and your
+  position; `QuickSearchDesktop` is the window; `Samples` has markers
+  around a made-up fire plus the QuickSearch test KML.
+- `KmlReader` treats files as untrusted: DTDs refused (no entities, no
+  external fetches), at most 64 MB of KML, a KMZ read in memory.
+- Harness choices that are ATAK's own business on a device: how go-to
+  moves the map (centre a marker or point, zoom in to 2 m per pixel if
+  further out; fit a line or area), pin names ("Pin 1"...), MGRS and
+  metric display.
+
+Checks (31 tests in `desktop/`):
+
+- `DesktopWorkflowTest`: whole workflows through the core and the desktop
+  ports: the index built on the first file search then only searched;
+  markers and features found together; hidden and unlisted markers left
+  out (and counted out in "No matches"); go to a point and an area; Enter;
+  Drop pin, then the pin found by its remarks; a coordinate when close
+  only pans; a removed marker and a closed file logged and searched
+  again; distances from you, from the map centre, and 0,0 as no fix.
+- `SwingPaneTest`: the Swing pane without a screen: rows and status,
+  click, right-click, Enter, the Drop pin button, HTML neutralised.
+- `KmlReaderTest`: the sample file, geometry kinds (points, lines,
+  polygons with holes, multi-geometry, gx:Track), ExtendedData and
+  SchemaData, folders, style colours and style maps, DTDs refused, which
+  KML inside a KMZ is read.
+- `ViewportTest`: fit, pan, zoom around the pointer, screen and
+  latitude/longitude round trips.
+
+Also run under a virtual display: typing, the result list, the Go to row
+and Enter work in the real window. The ATAK plugin's tests were not
+rerun: nothing under `app/` changed since step 5's green run.
+
+### 6b: TAK-X QuickSearch (next)
+
+`takx/`, built like Blast's: the core and `swing/SwingPane` in a TAK-X
+app plugin docked on the right, with TAK-X ports: map items from TAK-X's
+map objects, `MapControl` over the globe (go to, select, the point
+dropper or a marker for the pin), and imported files through TAK-X's KML
+layer service if it exposes features, else this `KmlReader`. It needs the
+TAK-X jars to compile (licensed: never committed) and a test in TAK-X.
+
+## Build notes
 
 - Test APKs have to load in the developer ATAK on the test tablet
   (5.5.1), so they are built against 5.5.0 as the early test builds were.
