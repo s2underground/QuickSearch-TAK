@@ -1,8 +1,6 @@
 package com.atakmap.android.quicksearch.plugin;
 
-import android.content.Context;
 import android.widget.BaseAdapter;
-import android.widget.ImageView;
 
 import com.atakmap.android.features.FeatureDataStoreHierarchyListItem;
 import com.atakmap.android.features.FeatureDataStoreMapOverlay;
@@ -13,13 +11,10 @@ import com.atakmap.android.hierarchy.action.Actions;
 import com.atakmap.android.maps.MapView;
 import com.atakmap.android.overlay.MapOverlay;
 import com.atakmap.android.overlay.MapOverlayParent;
-import com.atakmap.android.quicksearch.plugin.core.FeatureText;
-import com.atakmap.android.quicksearch.plugin.core.GeoMath;
-import com.atakmap.android.quicksearch.plugin.core.SearchScorer;
-import com.atakmap.android.quicksearch.plugin.core.SearchScorer.Field;
-import com.atakmap.android.util.ATAKUtilities;
+import com.atakmap.android.quicksearch.plugin.atak.AtakMapControl;
+import com.atakmap.android.quicksearch.plugin.core.Features;
+import com.atakmap.android.quicksearch.plugin.core.port.ImportedFeatures;
 import com.atakmap.coremap.log.Log;
-import com.atakmap.coremap.maps.coords.GeoPoint;
 import com.atakmap.map.layer.feature.AttributeSet;
 import com.atakmap.map.layer.feature.Feature;
 import com.atakmap.map.layer.feature.FeatureCursor;
@@ -51,24 +46,17 @@ import java.util.Set;
  *
  * ATAK keeps those features in a feature database, not as map items, and
  * its query API only filters by feature name. To also search descriptions
- * and data fields, this reads every visible feature once, keeps a compact
- * normalized copy of its text, and rebuilds when the database reports a
- * change (import, delete, visibility toggle).
+ * and data fields, this reads every visible feature once into the core's
+ * index ({@link Features.Builder}, which decides what is kept) and rebuilds
+ * when the database reports a change (import, delete, visibility toggle).
  *
  * Threading: {@link #refreshSources(MapView)} runs on the UI thread; building
- * and searching run on the caller's background thread.
+ * runs on the caller's background thread.
  */
-final class FeatureIndex implements
+final class FeatureIndex implements ImportedFeatures,
         FeatureDataStore2.OnDataStoreContentChangedListener {
 
     private static final String TAG = "QuickSearch.FeatureIndex";
-
-    /** Most features indexed across all files. */
-    static final int MAX_FEATURES = 100000;
-    /** Total description characters kept; beyond this, names only. */
-    static final long MAX_TEXT_CHARS = 4000000L;
-    /** Description characters shown under a result's name. */
-    private static final int SNIPPET_CHARS = 140;
 
     /** One imported database, as found through the File Overlays list. */
     private static final class Source {
@@ -82,66 +70,12 @@ final class FeatureIndex implements
         }
     }
 
-    private static final class Entry {
-        final FeatureDataStore2 db;
-        final long fid;
-        final String name;
-        final String detail;
-        final String iconUri;
-        final int iconColor;
-        final boolean isPoint;
-        final double minX, minY, maxX, maxY;
-        final SearchScorer.Doc doc;
-
-        Entry(FeatureDataStore2 db, long fid, String name, String detail,
-                String iconUri, int iconColor, boolean isPoint, Envelope env,
-                SearchScorer.Doc doc) {
-            this.db = db;
-            this.fid = fid;
-            this.name = name;
-            this.detail = detail;
-            this.iconUri = iconUri;
-            this.iconColor = iconColor;
-            this.isPoint = isPoint;
-            this.minX = env.minX;
-            this.minY = env.minY;
-            this.maxX = env.maxX;
-            this.maxY = env.maxY;
-            this.doc = doc;
-        }
-    }
-
-    /** A feature from an imported file. */
-    static final class FeatureHit extends SearchHit {
-        private final Entry e;
-
-        FeatureHit(Entry e, int score, double distance) {
-            super(e.name, e.detail, score, distance);
-            this.e = e;
-        }
-
-        @Override
-        void goTo(boolean openMenu) {
-            // the same list item the Overlay Manager uses, so tapping a
-            // result behaves exactly like tapping it there
-            new FeatureHierarchyListItem(e.db, e.fid, e.name, e.iconUri,
-                    e.iconColor, e.isPoint, e.minX, e.minY, e.maxX, e.maxY)
-                    .goTo(openMenu);
-        }
-
-        @Override
-        void bindIcon(Context context, ImageView view) {
-            if (e.iconUri != null)
-                ATAKUtilities.setIcon(context, view, e.iconUri, e.iconColor);
-        }
-    }
-
     // UI thread only
     private final Map<MapOverlay, Source> overlaySources = new IdentityHashMap<>();
 
     // guarded by this
     private final Map<FeatureDataStore2, Source> sources = new IdentityHashMap<>();
-    private List<Entry> entries = Collections.emptyList();
+    private List<Features.Entry> entries = Collections.emptyList();
     private volatile boolean dirty = true;
     private int lastIndexedCount;
 
@@ -238,41 +172,21 @@ final class FeatureIndex implements
     // ---- background thread ----------------------------------------------
 
     /** Features in the current index (0 until the first build). */
-    synchronized int getIndexedCount() {
+    @Override
+    public synchronized int indexedCount() {
         return lastIndexedCount;
     }
 
-    boolean needsRebuild() {
+    @Override
+    public boolean indexing() {
         return dirty;
-    }
-
-    /**
-     * @param origin point distances are measured from; may be null
-     */
-    List<SearchHit> search(SearchScorer.Query q, GeoPoint origin) {
-        List<Entry> snapshot = ensureBuilt();
-        List<SearchHit> hits = new ArrayList<>();
-        if (q.isEmpty())
-            return hits;
-        for (Entry e : snapshot) {
-            int s = SearchScorer.score(q, e.doc);
-            if (s <= 0)
-                continue;
-            double dist = Double.NaN;
-            if (origin != null)
-                dist = GeoMath.distanceMeters(origin.getLatitude(),
-                        origin.getLongitude(), (e.minY + e.maxY) / 2,
-                        (e.minX + e.maxX) / 2);
-            hits.add(new FeatureHit(e, s, dist));
-        }
-        return hits;
     }
 
     /**
      * Only the single search thread calls this. The build itself runs
      * without holding the lock, so the UI thread is never blocked by it.
      */
-    private List<Entry> ensureBuilt() {
+    List<Features.Entry> ensureBuilt() {
         List<Source> srcs;
         synchronized (this) {
             if (!dirty)
@@ -280,7 +194,7 @@ final class FeatureIndex implements
             dirty = false; // changes during the build set it again
             srcs = new ArrayList<>(sources.values());
         }
-        List<Entry> built = build(srcs);
+        List<Features.Entry> built = build(srcs);
         synchronized (this) {
             entries = built;
             lastIndexedCount = built.size();
@@ -288,9 +202,8 @@ final class FeatureIndex implements
         return built;
     }
 
-    private static List<Entry> build(List<Source> srcs) {
-        List<Entry> out = new ArrayList<>();
-        long textBudget = MAX_TEXT_CHARS;
+    private static List<Features.Entry> build(List<Source> srcs) {
+        Features.Builder index = new Features.Builder();
         long start = System.currentTimeMillis();
 
         for (Source src : srcs) {
@@ -298,7 +211,7 @@ final class FeatureIndex implements
 
             FeatureDataStore2.FeatureQueryParameters params = new FeatureDataStore2.FeatureQueryParameters();
             params.visibleOnly = true;
-            params.limit = MAX_FEATURES - out.size();
+            params.limit = index.remaining();
             if (params.limit <= 0)
                 break;
 
@@ -309,47 +222,7 @@ final class FeatureIndex implements
                     Feature f = cursor.get();
                     if (f == null)
                         continue;
-                    Map<String, String> attrs = attributes(f.getAttributes());
-                    String name = FeatureText.displayName(f.getName(), attrs);
-                    Geometry geom = f.getGeometry();
-                    if (name == null || geom == null)
-                        continue;
-                    Envelope env = geom.getEnvelope();
-                    if (env == null || Double.isNaN(env.minX))
-                        continue;
-
-                    String text = textBudget > 0
-                            ? FeatureText.searchableText(attrs)
-                            : "";
-                    textBudget -= text.length();
-
-                    FeatureSet set = sets.get(f.getFeatureSetId());
-                    String path = set == null || set.getName() == null ? ""
-                            : set.getName().replace("/", " › ");
-                    String type = set == null ? null : set.getType();
-                    String sourceTitle = type == null ? null
-                            : src.typeTitles.get(type);
-
-                    Style style = f.getStyle();
-                    String iconUri = FeatureHierarchyListItem
-                            .iconUriFromStyle(style);
-                    int iconColor = FeatureHierarchyListItem
-                            .colorFromStyle(style);
-                    if (iconUri == null && type != null)
-                        iconUri = src.typeIcons.get(type);
-
-                    String[] fields = new String[Field.values().length];
-                    fields[Field.NAME.ordinal()] = name;
-                    fields[Field.REMARKS.ordinal()] = text;
-                    fields[Field.TYPE.ordinal()] = join(sourceTitle, type,
-                            geometryWords(geom), iconWords(iconUri));
-                    fields[Field.GROUP.ordinal()] = path;
-
-                    out.add(new Entry(src.db, f.getId(), name,
-                            detail(path, text), iconUri, iconColor,
-                            geom instanceof Point, env,
-                            SearchScorer.doc(fields)));
-                    if (out.size() >= MAX_FEATURES)
+                    if (!index.add(record(src, sets, f)))
                         break;
                 }
             } catch (Exception e) {
@@ -359,9 +232,52 @@ final class FeatureIndex implements
                     cursor.close();
             }
         }
+        List<Features.Entry> out = index.entries();
         Log.d(TAG, "indexed " + out.size() + " features in "
                 + (System.currentTimeMillis() - start) + " ms");
         return out;
+    }
+
+    /** What the core needs to know about one feature. */
+    private static Features.Record record(Source src,
+            Map<Long, FeatureSet> sets, Feature f) {
+        Features.Record r = new Features.Record();
+        r.name = f.getName();
+        r.attributes = attributes(f.getAttributes());
+        Geometry geom = f.getGeometry();
+        r.geometry = geometryOf(geom);
+        Envelope env = geom == null ? null : geom.getEnvelope();
+        if (env != null) {
+            r.minX = env.minX;
+            r.minY = env.minY;
+            r.maxX = env.maxX;
+            r.maxY = env.maxY;
+        }
+        FeatureSet set = sets.get(f.getFeatureSetId());
+        r.setName = set == null ? null : set.getName();
+        r.setType = set == null ? null : set.getType();
+        r.sourceTitle = r.setType == null ? null
+                : src.typeTitles.get(r.setType);
+        r.typeIcon = r.setType == null ? null : src.typeIcons.get(r.setType);
+        Style style = f.getStyle();
+        r.styleIcon = FeatureHierarchyListItem.iconUriFromStyle(style);
+        r.styleColor = FeatureHierarchyListItem.colorFromStyle(style);
+        r.ref = new AtakMapControl.FeatureRef(src.db, f.getId());
+        return r;
+    }
+
+    private static Features.Geometry geometryOf(Geometry g) {
+        if (g == null)
+            return null;
+        if (g instanceof Point)
+            return Features.Geometry.POINT;
+        if (g instanceof LineString)
+            return Features.Geometry.LINE;
+        if (g instanceof Polygon)
+            return Features.Geometry.POLYGON;
+        if (g instanceof GeometryCollection)
+            return Features.Geometry.COLLECTION;
+        return Features.Geometry.OTHER;
     }
 
     private static Map<Long, FeatureSet> featureSets(FeatureDataStore2 db) {
@@ -384,7 +300,7 @@ final class FeatureIndex implements
         return sets;
     }
 
-    /** Text-like attribute values, in their original order. */
+    /** Text-like attribute values as text (the core's rule), in order. */
     private static Map<String, String> attributes(AttributeSet a) {
         Map<String, String> out = new LinkedHashMap<>();
         if (a == null)
@@ -395,20 +311,18 @@ final class FeatureIndex implements
         for (String key : names) {
             try {
                 Class<?> t = a.getAttributeType(key);
-                String v = null;
+                Object value = null;
                 if (t == String.class)
-                    v = a.getStringAttribute(key);
+                    value = a.getStringAttribute(key);
                 else if (t == Integer.TYPE || t == Integer.class)
-                    v = String.valueOf(a.getIntAttribute(key));
+                    value = a.getIntAttribute(key);
                 else if (t == Long.TYPE || t == Long.class)
-                    v = String.valueOf(a.getLongAttribute(key));
+                    value = a.getLongAttribute(key);
                 else if (t == Double.TYPE || t == Double.class)
-                    v = trimDouble(a.getDoubleAttribute(key));
-                else if (t == String[].class) {
-                    String[] arr = a.getStringArrayAttribute(key);
-                    if (arr != null)
-                        v = join(arr);
-                }
+                    value = a.getDoubleAttribute(key);
+                else if (t == String[].class)
+                    value = a.getStringArrayAttribute(key);
+                String v = Features.attributeText(value);
                 if (v != null)
                     out.put(key, v);
             } catch (RuntimeException ignored) {
@@ -416,58 +330,6 @@ final class FeatureIndex implements
             }
         }
         return out;
-    }
-
-    private static String trimDouble(double d) {
-        if (d == Math.rint(d) && Math.abs(d) < 1e15)
-            return String.valueOf((long) d);
-        return String.valueOf(d);
-    }
-
-    private static String geometryWords(Geometry g) {
-        if (g instanceof Point)
-            return "point";
-        if (g instanceof LineString)
-            return "line";
-        if (g instanceof Polygon)
-            return "area polygon";
-        if (g instanceof GeometryCollection)
-            return "collection";
-        return null;
-    }
-
-    private static String iconWords(String iconUri) {
-        if (iconUri == null)
-            return null;
-        String file = iconUri.substring(iconUri.lastIndexOf('/') + 1);
-        int q = file.indexOf('?');
-        if (q >= 0)
-            file = file.substring(0, q);
-        int dot = file.lastIndexOf('.');
-        if (dot > 0)
-            file = file.substring(0, dot);
-        return file.replace('_', ' ').replace('-', ' ');
-    }
-
-    private static String detail(String path, String text) {
-        String snippet = text;
-        if (snippet.length() > SNIPPET_CHARS)
-            snippet = snippet.substring(0, SNIPPET_CHARS) + "…";
-        if (path.isEmpty())
-            return snippet;
-        return snippet.isEmpty() ? path : path + " · " + snippet;
-    }
-
-    private static String join(String... parts) {
-        StringBuilder sb = new StringBuilder();
-        for (String p : parts) {
-            if (p == null || p.isEmpty())
-                continue;
-            if (sb.length() > 0)
-                sb.append(' ');
-            sb.append(p);
-        }
-        return sb.toString();
     }
 
     void dispose() {

@@ -364,6 +364,70 @@ Device check needed for this step: the pane is now filled from the core,
 so it should be compared with the before-screenshots (empty pane, marker
 search, KMZ search, pasted coordinate, no matches).
 
+## Step 5: ports and the core controller
+
+QuickSearch's own logic is now all in the core; the ATAK side only
+connects it to ATAK.
+
+- `core/app/QuickSearchApp` is the controller. `begin(text)` reads the
+  text as a coordinate, picks the distance origin (your position unless
+  there is no fix or it is exactly 0,0; otherwise the map centre),
+  searches the map items at once and returns a `FileSearch` for the
+  host's background thread; `filesFound` merges the files' hits (stale
+  searches are dropped); `screen()` describes the pane; `run(action)` and
+  `enter(text)` do what taps, long-presses, Drop pin and Enter do,
+  including the jump rule (zoom to an 800 m box when zoomed out past
+  3 m per pixel, else pan) and "search again" after a failed go-to or a
+  dropped pin.
+- `core/MapItemSearch`: which map items are searchable, their words
+  (type families, icon name), group paths and detail lines.
+- `core/Features`: how imported features become the index (`Builder`:
+  name, attribute text, words, folder path, detail with the 140-character
+  snippet, icon choice, the 100,000-feature and 4,000,000-character
+  limits) and how it is searched.
+- `core/Hit` gains `ref`: the host's handle (an ATAK `MapItem`) or the
+  core's `Features.Entry`.
+- New ports: `MapItems` (walk groups and items; items are read on demand
+  in 1.0's order), `MapControl` (your position, map centre, metres per
+  pixel, fit, pan, go to a result, place the pin), `ImportedFeatures`
+  (index being rebuilt, indexed count), `Pane` (hide the keyboard, search
+  again now or soon), `Log`. With `GridDecoder` and `Formats` that makes
+  seven, all small.
+- ATAK side: `atak/AtakMapItems`, `atak/AtakMapControl` (with
+  `FeatureRef`, the database and feature id behind an index entry),
+  `FeatureIndex` (still finds ATAK's feature databases, listens for
+  changes and reads the features, now handing each one to the core's
+  `Builder`; it is the `ImportedFeatures` port), `SearchPane` (views,
+  the 200 ms debounce, the keyboard, the background thread; it is the
+  `Pane` port) and `ResultAdapter` (icons from `Hit.ref`).
+  `SearchHit` and `MapItemSearcher` are gone.
+
+What stays in the host on purpose: threads and timing (the debounce, the
+keyboard delay), and everything that touches ATAK objects. A desktop host
+picks its own timing.
+
+Checks (`SpecHost` gives the core the same map, files and map view as
+`AtakLayerSpec`'s model of ATAK and records what the core asks for;
+`QuickSearchAppTest` compares with `AtakLayerSpec`):
+
+- the feature index, entry by entry, at the real limits and four sets of
+  small ones, including scores for 86 queries per entry;
+- every map item and file search for 86 queries from four origins (you,
+  you at 0,0, no self marker, an invalid fix);
+- whole searches through the controller: the first and final screen of
+  each, the stale-search rule, the 200 cap;
+- the indexed count is only read when "No matches" shows it (it takes a
+  lock the background thread may hold);
+- the Go to row, Enter and Drop pin for eight coordinates at four zoom
+  levels, with the fit working and failing: the same calls in the same
+  order as 1.0, and the same pin;
+- result taps, long-presses, Enter on the top result, Enter on new text,
+  and a result that has gone (logged, search again).
+
+All goldens are unchanged. Tests: 87, all passing. Release build and lint
+as before. Core: about 2,800 lines (it was 830 in 1.0, before the copies
+from Blast); ATAK side: about 1,230.
+
 ### Build notes
 
 - Test APKs have to load in the developer ATAK on the test tablet

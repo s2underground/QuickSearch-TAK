@@ -3,9 +3,8 @@ package com.atakmap.android.quicksearch.plugin.core;
 import java.util.Comparator;
 
 /**
- * One search result as the core sees it: a name, a detail line, its score
- * and how far away it is. Hosts extend it with what they need to show and
- * go to it (ATAK: the map item or imported feature).
+ * One search result: a name, a detail line, its score, how far away it is
+ * and what it is ({@link #ref}).
  */
 public class Hit {
 
@@ -15,12 +14,23 @@ public class Hit {
     public final int score;
     /** Metres from the search origin, NaN if unknown. */
     public final double distance;
+    /**
+     * What the result is: the host's handle of a map item, or a
+     * {@link Features.Entry} for an imported feature. Opaque to the core.
+     */
+    public final Object ref;
 
     public Hit(String name, String detail, int score, double distance) {
+        this(name, detail, score, distance, null);
+    }
+
+    public Hit(String name, String detail, int score, double distance,
+            Object ref) {
         this.name = name;
         this.detail = detail == null ? "" : detail;
         this.score = score;
         this.distance = distance;
+        this.ref = ref;
     }
 
     /**
